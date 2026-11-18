@@ -4187,6 +4187,38 @@ def public_travel_advisory(
     except Exception:
         pass
 
+        # Heat stress advisory (PROMPT 166) — summer months only, High or Extreme
+    try:
+        from src.config import HEAT_STRESS_MONTHS, HEAT_STRESS_ASSUMED_HUMIDITY_PCT
+        from src.model import calculate_heat_stress_index
+        if now.month in HEAT_STRESS_MONTHS:
+            weather_df = get_adapter("weather").fetch(city)
+            wr = weather_df.iloc[0]
+            temp_c   = float(wr.get("temperature", wr.get("temperature_2m", 0.0)))
+            hum_pct  = float(wr.get("humidity",
+                              wr.get("relative_humidity",
+                              wr.get("relative_humidity_2m",
+                              HEAT_STRESS_ASSUMED_HUMIDITY_PCT))))
+            wind_kmh = float(wr.get("wind_speed", wr.get("wind_speed_10m", 0.0)))
+            hs = calculate_heat_stress_index(temp_c, hum_pct, wind_kmh)
+            if hs["risk_level"] in ("High", "Extreme"):
+                advisories.append({
+                    "type"              : "heat_stress",
+                    "wbgt_c"            : hs["wbgt_c"],
+                    "risk_level"        : hs["risk_level"],
+                    "message"           : (
+                        f"Heat stress {hs['risk_level']} (WBGT {hs['wbgt_c']}°C). "
+                        f"{hs['recommended_action']}"
+                    ),
+                    "message_ar"        : (
+                        f"إجهاد حراري {hs['risk_level']} (WBGT {hs['wbgt_c']}°C). "
+                        f"{hs['recommended_action']}"
+                    ),
+                    "recommended_action": hs["recommended_action"],
+                })
+    except Exception:
+        pass
+
     # High congestion advisory
     if city in app.state.city_dfs:
         df = app.state.city_dfs[city]
