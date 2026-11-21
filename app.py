@@ -184,6 +184,7 @@ class SignalActuateRequest(BaseModel):
         description="Command purpose — 'routine' or 'emergency_preemption'; "
                      "determines escalation severity if confirmation fails (PROMPT 122).",
     )
+    justification: Optional[str] = None
 
 
 import portalocker
@@ -2132,6 +2133,7 @@ def signals_actuate(
         cycle_length=payload.cycle_length,
         green_phase_seconds=payload.green_phase_seconds,
         offset=payload.offset,
+        justification=payload.justification,
     )
 
     if result["status"] == "sent":
@@ -5283,6 +5285,73 @@ async def ids_alerts(
         "city":   city,
         "alerts": alerts,
         "total":  len(df),
+    }
+
+
+
+@app.get("/security/audit-log", tags=["security"])
+@limiter.limit("20/minute")
+def security_audit_log(
+    request: Request,
+    city: str = "Riyadh",
+    limit: int = 100,
+    auth: Dict = Depends(require_admin),
+):
+    """
+     — Unified security audit log for signal actuation
+    rejections, IDS-blocked readings, and unconfirmed commands.
+
+    Aggregates from:
+      - signal_commands_log.csv  (rejected / error / UNCONFIRMED rows)
+      - ids_log.csv              (Blocked / Suspicious rows, if exists)
+
+    ADMIN role required. Rate limit: 20 req/min.
+    """
+    import pandas as pd
+
+    events = []
+
+    if os.path.exists("signal_commands_log.csv"):
+        try:
+            sig = pd.read_csv("signal_commands_log.csv", engine="python",
+                              on_bad_lines="skip")
+            bad = sig[sig["status"].isin(["rejected", "error", "UNCONFIRMED"])]
+            for _, r in bad.tail(limit).iterrows():
+                events.append({
+                    "timestamp": r.get("timestamp"),
+                    "source":    "signal_actuation",
+                    "zone":      r.get("zone"),
+                    "status":    r.get("status"),
+                    "reason":    r.get("reason"),
+                    "ml_deviation_pct": r.get("ml_deviation_pct"),
+                    "justification":    r.get("justification"),
+                })
+        except Exception:
+            pass
+
+    if os.path.exists("ids_log.csv"):
+        try:
+            ids_df = pd.read_csv("ids_log.csv", engine="python",
+                                 on_bad_lines="skip")
+            if "risk_level" in ids_df.columns:
+                bad = ids_df[ids_df["risk_level"].isin(["Blocked", "Suspicious"])]
+                for _, r in bad.tail(limit).iterrows():
+                    events.append({
+                        "timestamp": r.get("timestamp"),
+                        "source":    "sensor_ids",
+                        "zone":      r.get("zone"),
+                        "status":    r.get("risk_level"),
+                        "reason":    r.get("flags"),
+                    })
+        except Exception:
+            pass
+
+    events.sort(key=lambda e: e.get("timestamp", ""), reverse=True)
+    return {
+        "city":         city,
+        "generated_at": datetime.now().isoformat(),
+        "total_events": len(events),
+        "events":       events[:limit],
     }
 
 
