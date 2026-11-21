@@ -50,6 +50,7 @@ SIGNAL_COMMANDS_LOG_PATH = "signal_commands_log.csv"
 _LOG_FIELDS = [
     "command_id", "timestamp", "zone", "cycle_length", "green_phase_seconds",
     "offset", "status", "reason", "confirmed", "attempt_count", "last_error_message",
+    "ml_deviation_pct", "justification",
 ]
 
 MIN_CYCLE_SECONDS = 30
@@ -121,8 +122,96 @@ class ActuationSafetyGate:
                 ),
             }
 
-        return {"allowed": True, "reason": "OK"}
+        return {"allowed": True, "reason": "OK", "ml_deviation_pct": None}
 
+    def check_with_injection_guard(
+        self,
+        zone: str,
+        cycle_length: float,
+        green_phase_seconds: float,
+        justification: Optional[str] = None,
+    ) -> Dict:
+        """
+        Extends check() with anti-injection validation against the ML
+        recommendation for this zone.
+
+        If the submitted green phase deviates more than
+        ACTUATION_ML_DEVIATION_THRESHOLD_PCT percent from the ML
+        recommendation, the plan is rejected UNLESS a non-empty
+        justification is provided. With justification, the plan is
+        accepted but the deviation is logged for audit.
+
+        Rationale: operators legitimately override the ML for VIP
+        convoys, emergency dispatch, or known incidents. A hard reject
+        would break that workflow. Requiring justification converts a
+        silent override into an audited one.
+        """
+        from src.config import ACTUATION_ML_DEVIATION_THRESHOLD_PCT
+
+        base = self.check(zone, cycle_length)
+        if not base["allowed"]:
+            return base
+
+        try:
+            from src.model import compute_adaptive_signal_timing
+            from app import app
+            df = app.state.city_dfs.get("Riyadh")
+            if df is None:
+                return {**base, "ml_deviation_pct": None}
+
+            zone_df = df[df["zone"] == zone]
+            if zone_df.empty:
+                return {**base, "ml_deviation_pct": None}
+
+            latest = zone_df.sort_values("timestamp").iloc[-1]
+            road_type = str(latest.get("road_type", "arterial"))
+            from src.config import ROAD_CAPACITY_VPH, ZONE_ADJACENCY
+            capacity = ROAD_CAPACITY_VPH.get(road_type, 1600)
+            vehicle_count = float(latest.get("vehicle_count", 100.0))
+            queue_est = min(vehicle_count / max(capacity, 1.0), 2.0)
+            adj_scores = {}
+            for n in ZONE_ADJACENCY.get(zone, []):
+                nr = df[df["zone"] == n]
+                if not nr.empty:
+                    adj_scores[n] = float(nr.iloc[-1]["congestion_score"])
+
+            rec = compute_adaptive_signal_timing(
+                zone=zone,
+                vehicle_count=vehicle_count,
+                queue_length_estimate=queue_est,
+                adjacent_zone_scores=adj_scores,
+                hour=int(latest.get("hour", 8)),
+                is_weekend=int(latest.get("is_weekend", 0)),
+            )
+            ml_green = float(rec.get("green_seconds", green_phase_seconds))
+        except Exception:
+            return {**base, "ml_deviation_pct": None}
+
+        if ml_green <= 0:
+            return {**base, "ml_deviation_pct": None}
+
+        deviation_pct = abs(green_phase_seconds - ml_green) / ml_green * 100.0
+        deviation_pct = round(deviation_pct, 2)
+
+        if deviation_pct > ACTUATION_ML_DEVIATION_THRESHOLD_PCT:
+            if not justification or not justification.strip():
+                return {
+                    "allowed": False,
+                    "reason": (
+                        f"Green phase {green_phase_seconds}s deviates "
+                        f"{deviation_pct:.1f}% from ML recommendation {ml_green}s "
+                        f"(threshold {ACTUATION_ML_DEVIATION_THRESHOLD_PCT}%). "
+                        f"Provide a 'justification' field to override — this will be logged."
+                    ),
+                    "ml_deviation_pct": deviation_pct,
+                }
+
+        return {
+            "allowed": True,
+            "reason": "OK",
+            "ml_deviation_pct": deviation_pct,
+            "justification": justification,
+        }
 
 class NTCIPStubController:
     """
@@ -147,6 +236,7 @@ class NTCIPStubController:
         cycle_length: float,
         green_phase_seconds: float,
         offset: float = 0.0,
+        justification: Optional[str] = None,
     ) -> Dict:
         """
         Validate via ActuationSafetyGate, then (if allowed) send through
@@ -157,14 +247,17 @@ class NTCIPStubController:
         command_id = str(uuid.uuid4())
         timestamp = datetime.now().isoformat()
 
-        gate_result = self.safety_gate.check(zone, cycle_length)
-
+        gate_result = self.safety_gate.check_with_injection_guard(
+            zone, cycle_length, green_phase_seconds, justification
+        )
         if not gate_result["allowed"]:
             _log_command({
                 "command_id": command_id, "timestamp": timestamp, "zone": zone,
                 "cycle_length": cycle_length, "green_phase_seconds": green_phase_seconds,
                 "offset": offset, "status": "rejected", "reason": gate_result["reason"],
                 "confirmed": "",
+                "ml_deviation_pct": gate_result.get("ml_deviation_pct", ""),
+                "justification": justification or "",
             })
             return {"status": "rejected", "reason": gate_result["reason"], "command_id": command_id}
 
