@@ -428,6 +428,13 @@ IDS_STRIKE_LIMIT               = 3
 
 
 
+# ── Cyber-Physical Security Hardening ─────────────────
+ACTUATION_ML_DEVIATION_THRESHOLD_PCT: float = 20.0
+SECURITY_AUDIT_LOG_PATH: str = "security_audit_log.csv"
+
+
+
+
 #──  Noise Pollution Estimation ─────────────────────────────────
 NOISE_BASE_DB                   = 40.0
 NOISE_VEHICLE_COEFFICIENT       = 0.15
