@@ -44,6 +44,7 @@ from src.config import (
     SIGNAL_CONTROLLER_ENDPOINTS,
     HAJJ_LOCKDOWN_ZONES,
     ZONE_ADJACENCY,
+    ACTUATION_ML_DEVIATION_THRESHOLD_PCT,
 )
 
 SIGNAL_COMMANDS_LOG_PATH = "signal_commands_log.csv"
@@ -146,7 +147,6 @@ class ActuationSafetyGate:
         would break that workflow. Requiring justification converts a
         silent override into an audited one.
         """
-        from src.config import ACTUATION_ML_DEVIATION_THRESHOLD_PCT
 
         base = self.check(zone, cycle_length)
         if not base["allowed"]:
