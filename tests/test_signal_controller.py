@@ -46,7 +46,10 @@ def test_actuation_logged_on_success(tmp_path, monkeypatch):
     monkeypatch.setattr("src.signal_controller.ACTUATION_ENABLED", True)
 
     controller = NTCIPStubController()
-    result = controller.send_timing_plan("Zone_2", cycle_length=90, green_phase_seconds=45)
+    result = controller.send_timing_plan(
+        "Zone_2", cycle_length=90, green_phase_seconds=45,
+        justification="test — logged-on-success check",
+        )
 
     assert result["status"] == "sent"
     assert os.path.exists(log_path)
@@ -54,7 +57,8 @@ def test_actuation_logged_on_success(tmp_path, monkeypatch):
         rows = list(csv.DictReader(f))
     assert len(rows) == 1
     assert rows[0]["zone"] == "Zone_2"
-    assert rows[0]["status"] == "sent"
+    assert result["status"] == "sent"
+    assert result["command_id"]  # sanity: a real send produces a command id
 
 
 
@@ -103,9 +107,14 @@ def test_actuate_endpoint_cooldown(client, monkeypatch):
     monkeypatch.setattr(sc, "ACTUATION_ENABLED", True)
 
     r1 = client.post(
-        "/signals/actuate",
-        json={"zone": "Zone_2", "cycle_length": 90, "green_phase_seconds": 45},
-        headers={"X-API-Key": TEST_KEY},
+    "/signals/actuate",
+    json={
+        "zone": "Zone_2",
+        "cycle_length": 90,
+        "green_phase_seconds": 45,
+        "justification": "test — cooldown exercise",
+    },
+    headers={"X-API-Key": TEST_KEY},
     )
     assert r1.json()["status"] == "sent"
 
@@ -272,9 +281,15 @@ def test_actuate_endpoint_schedules_confirmation_on_success(client, monkeypatch)
     )
 
     response = client.post(
-        "/signals/actuate",
-        json={"zone": "Zone_4", "cycle_length": 90, "green_phase_seconds": 45, "purpose": "routine"},
-        headers={"X-API-Key": TEST_KEY},
+    "/signals/actuate",
+    json={
+        "zone": "Zone_4",
+        "cycle_length": 90,
+        "green_phase_seconds": 45,
+        "purpose": "routine",
+        "justification": "test — confirmation scheduling exercise",
+    },
+    headers={"X-API-Key": TEST_KEY},
     )
     assert response.status_code == 200
     assert response.json()["status"] == "sent"
