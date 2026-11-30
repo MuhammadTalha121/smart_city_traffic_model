@@ -1,4 +1,4 @@
-# --- Python ---
+﻿# --- Python ---
 __pycache__/
 *.py[cod]
 *.pyo
@@ -110,3 +110,4 @@ spat_broadcast_log.csv
 
 marketplace_exports/
 marketplace_exports_log.csv
+edge_bundle.joblib
