@@ -83,9 +83,14 @@ class EdgePredictor:
         is_late_night: int = 0,
         event: int = 0,
         hour_multiplier: float = 1.0,
+        day_of_week: Optional[int] = None,
     ) -> float:
         """
         Single local prediction. Returns congestion_score in [0, 1].
+
+        day_of_week : optional int 0–6. If None, falls back to today's
+        weekday from datetime.now(). Providing this explicitly makes
+        the prediction deterministic and suitable for historical replay.
 
         Feature engineering matches src.model.generate_operator_briefing's
         X_row construction so results are comparable to the API path.
@@ -94,6 +99,9 @@ class EdgePredictor:
         enc_road = self.encodings.get("road", {})
         enc_zone = self.encodings.get("zone", {})
         enc_day = self.encodings.get("day", {})
+
+        if day_of_week is None:
+            day_of_week = enc_day.get(datetime.now().strftime("%A"), 0)
 
         row = {
             "vehicle_count": vehicle_count,
@@ -107,7 +115,7 @@ class EdgePredictor:
             "weather": enc_weather.get(weather, 0),
             "road_type": enc_road.get(road_type, 0),
             "zone": enc_zone.get(zone, 0),
-            "day_of_week": enc_day.get(datetime.now().strftime("%A"), 0),
+            "day_of_week": day_of_week,
             "vehicle_count_lag_1h": vehicle_count,
             "vehicle_count_lag_2h": vehicle_count,
             "congestion_lag_1h": 0.0,
@@ -248,10 +256,6 @@ def _export_from_running_app(output_path: str) -> str:
     )
 
 
-
-
-
-
 def _export_from_disk(model_path: str, output_path: str) -> str:
     """
     Export a bundle from a model.joblib file on disk, without starting
@@ -265,11 +269,68 @@ def _export_from_disk(model_path: str, output_path: str) -> str:
     import joblib
     bundle = joblib.load(model_path)
     if isinstance(bundle, dict) and "model" in bundle:
-        raise ValueError(
-            f"{model_path} is a model bundle without feature_cols. "
-            f"Use --export (which reads from app.state) instead."
+        raise NotImplementedError(
+            f"{model_path} is a model bundle without feature_cols metadata. "
+            f"Use --export (which reads from app.state.feature_cols) instead."
         )
-    raise ValueError(
+    raise NotImplementedError(
         f"{model_path} is a raw model file without feature_cols metadata. "
-        f"Use --export (which reads from app.state) instead."
+        f"Use --export (which reads from app.state.feature_cols) instead."
     )
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Edge inference CLI")
+    parser.add_argument("--export", action="store_true",
+                        help="Export bundle from running app")
+    parser.add_argument("--export-from-model", action="store_true",
+                        help="Export from a model path without starting the app "
+                             "(not yet implemented — use --export for now)")
+    parser.add_argument("--model-path", type=str, default="model.joblib",
+                        help="Model path for --export-from-model")
+    parser.add_argument("--benchmark", action="store_true",
+                        help="Benchmark a bundle")
+    parser.add_argument("--predict", action="store_true",
+                        help="Single prediction")
+    parser.add_argument("--bundle", type=str, default="edge_bundle.joblib")
+    parser.add_argument("--output", type=str, default="edge_bundle.joblib")
+    parser.add_argument("--n-predictions", type=int, default=1000)
+    parser.add_argument("--zone", type=str, default="Zone_1")
+    parser.add_argument("--hour", type=int, default=8)
+    parser.add_argument("--vehicle_count", type=float, default=320.0)
+    parser.add_argument("--avg_speed", type=float, default=35.0)
+    parser.add_argument("--weather", type=str, default="clear")
+    parser.add_argument("--road_type", type=str, default="highway")
+    args = parser.parse_args()
+
+    if args.export:
+        path = _export_from_running_app(args.output)
+        print(f"[Edge] Bundle exported to {path}")
+        print(f"[Edge] Size: {os.path.getsize(path) / 1024:.1f} KB")
+    elif args.export_from_model:
+        try:
+            path = _export_from_disk(args.model_path, args.output)
+            print(f"[Edge] Bundle exported to {path}")
+            print(f"[Edge] Size: {os.path.getsize(path) / 1024:.1f} KB")
+        except NotImplementedError as e:
+            raise SystemExit(str(e))
+    elif args.benchmark:
+        result = run_benchmark(args.bundle, args.n_predictions)
+        print(f"[Edge] Benchmark ({result['n_predictions']} predictions):")
+        print(f"  p50: {result['p50_ms']} ms")
+        print(f"  p95: {result['p95_ms']} ms")
+        print(f"  p99: {result['p99_ms']} ms")
+        print(f"  max: {result['max_ms']} ms")
+    elif args.predict:
+        predictor = EdgePredictor(args.bundle)
+        score = predictor.predict_local(
+            zone=args.zone,
+            hour=args.hour,
+            vehicle_count=args.vehicle_count,
+            avg_speed=args.avg_speed,
+            weather=args.weather,
+            road_type=args.road_type,
+        )
+        print(f"[Edge] Congestion score: {score:.4f}")
+    else:
+        parser.print_help()
