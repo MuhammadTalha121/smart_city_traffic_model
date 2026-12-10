@@ -9,6 +9,8 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=DM+Mono:wght@300;400;500&family=Playfair+Display:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.0.1/dist/chartjs-plugin-annotation.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.css" />
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script>
 <style>
   :root {
     --bg-void:       #080b11;
@@ -838,6 +840,111 @@
     .kpi-grid { grid-template-columns: repeat(2, 1fr); }
     .forecast-grid { grid-template-columns: 1fr 1fr; }
   }
+
+
+    /* ─── Live Map (MapLibre GL JS) ─────────────────────────────────── */
+  .map-tab-content {
+    padding: 0;
+    height: calc(100vh - 260px);
+    min-height: 520px;
+    border-radius: var(--radius-lg, 12px);
+    overflow: hidden;
+    position: relative;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+  }
+  #map-container {
+    width: 100%;
+    height: 100%;
+  }
+  .maplibregl-popup-content {
+    background: var(--bg-card, #111720);
+    color: var(--text-primary, #f0ede8);
+    border: 1px solid var(--border-accent, rgba(212,175,100,0.25));
+    border-radius: var(--radius-md, 8px);
+    padding: 0.75rem 1rem;
+    font-family: var(--font-sans, 'DM Sans', sans-serif);
+    font-size: 0.85rem;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+  }
+  .maplibregl-popup-tip {
+    border-top-color: var(--bg-card, #111720);
+  }
+  .map-popup-zone {
+    font-weight: 600;
+    color: var(--amber, #d4af64);
+    margin-bottom: 0.4rem;
+    font-size: 0.95rem;
+  }
+  .map-popup-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.2rem;
+  }
+  .map-popup-label { color: var(--text-secondary, #8b9ab0); }
+  .map-popup-value {
+    color: var(--text-primary, #f0ede8);
+    font-family: var(--font-mono, 'DM Mono', monospace);
+  }
+  .map-legend {
+    position: absolute;
+    bottom: 16px;
+    left: 16px;
+    background: var(--bg-card, #111720);
+    border: 1px solid var(--border, rgba(255,255,255,0.06));
+    border-radius: var(--radius-md, 8px);
+    padding: 0.5rem 0.75rem;
+    font-size: 0.72rem;
+    color: var(--text-secondary, #8b9ab0);
+    z-index: 2;
+    font-family: var(--font-sans, 'DM Sans', sans-serif);
+  }
+  .map-legend-title {
+    font-weight: 600;
+    margin-bottom: 0.35rem;
+    color: var(--text-primary, #f0ede8);
+  }
+  .map-legend-row {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-bottom: 0.2rem;
+  }
+  .map-legend-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .map-error {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-card, #111720);
+    color: var(--text-secondary, #8b9ab0);
+    font-family: var(--font-sans, 'DM Sans', sans-serif);
+    font-size: 0.9rem;
+    text-align: center;
+    padding: 2rem;
+  }
+  .map-notice {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    z-index: 2;
+    max-width: calc(100% - 80px);
+    padding: 0.35rem 0.6rem;
+    background: var(--bg-card, #111720);
+    border: 1px solid var(--border-accent, rgba(212,175,100,0.25));
+    border-radius: var(--radius-md, 8px);
+    color: var(--amber, #d4af64);
+    font-family: var(--font-sans, 'DM Sans', sans-serif);
+    font-size: 0.72rem;
+  }
 </style>
 </head>
 <body>
@@ -867,6 +974,7 @@
 <!-- Nav -->
 <nav>
   <button class="tab-btn active" data-tab="predict"><span class="tab-icon">⚡</span>Live Prediction</button>
+  <button class="tab-btn" data-tab="map"><span class="tab-icon">📍</span>Live Map</button>
   <button class="tab-btn" data-tab="operations"><span class="tab-icon">🎛</span>Operations</button>
   <button class="tab-btn" data-tab="patterns"><span class="tab-icon">📈</span>Hourly Patterns</button>
   <button class="tab-btn" data-tab="zones"><span class="tab-icon">🗺</span>Zone Analysis</button>
@@ -922,7 +1030,7 @@
     </div>
   </div>
 
-  <!-- Toll Pricing Panel (PROMPT 036) -->
+  <!-- Toll Pricing Panel  -->
   <div class="card" id="toll-panel">
     <div class="card-header">
       <span class="card-title">Active Congestion Pricing</span>
@@ -948,6 +1056,20 @@
   <div class="alert-banner" id="alert-banner" style="display:none">
     <span class="alert-icon">⚠️</span>
     <span id="alert-text"></span>
+  </div>
+
+    <!-- ─── Live Map tab content ─────────────────────────────────────── -->
+  <div class="tab-panel" id="tab-map">
+    <div class="map-tab-content">
+      <div id="map-container"></div>
+      <div class="map-legend">
+        <div class="map-legend-title">Congestion</div>
+        <div class="map-legend-row"><span class="map-legend-dot" style="background:#4ecdc4"></span>Low</div>
+        <div class="map-legend-row"><span class="map-legend-dot" style="background:#d4af64"></span>Moderate</div>
+        <div class="map-legend-row"><span class="map-legend-dot" style="background:#e67e22"></span>High</div>
+        <div class="map-legend-row"><span class="map-legend-dot" style="background:#e74c3c"></span>Critical</div>
+      </div>
+    </div>
   </div>
 
   <!-- ══════════════════════════════════════
@@ -3548,6 +3670,250 @@ async function downloadCityComparison() {
   }
 }
 
+
+
+
+// ═══════════════════════════════════════════════════════════════════════════
+// Live Map — MapLibre GL JS
+// ═══════════════════════════════════════════════════════════════════════════
+(function () {
+  'use strict';
+
+  const CITY = 'Riyadh';
+  const STYLE_URL = 'https://tiles.openfreemap.org/styles/dark';
+  const DEFAULT_CENTER = [46.6753, 24.7136];
+  const DEFAULT_ZOOM = 10;
+  const POLL_MS = 30000;
+  const STYLE_TIMEOUT_MS = 10000;
+  const SOURCE_ID = 'zones';
+  const LAYER_ID = 'zone-circles';
+  const UNKNOWN_COLOR = '#8b9ab0';
+  const LEVEL_COLORS = {
+    Low: '#4ecdc4',
+    Moderate: '#d4af64',
+    High: '#e67e22',
+    Critical: '#e74c3c',
+  };
+  const EMPTY_COLLECTION = { type: 'FeatureCollection', features: [] };
+  const OFFLINE_STYLE = {
+    version: 8,
+    sources: {},
+    layers: [{ id: 'background', type: 'background', paint: { 'background-color': '#0b1017' } }],
+  };
+
+  const container = document.getElementById('map-container');
+  const panel = document.getElementById('tab-map');
+  if (!container || !panel) return;
+
+  const frame = container.parentElement;
+  const notice = document.createElement('div');
+  notice.className = 'map-notice';
+  notice.hidden = true;
+  frame.appendChild(notice);
+
+  const notices = { basemap: '', data: '' };
+  let map = null;
+  let failed = false;
+  let styleReady = false;
+  let usingOfflineStyle = false;
+  let hasFitted = false;
+  let latestData = null;
+  let styleTimer = null;
+  let pollTimer = null;
+  let wasVisible = false;
+
+  function setNotice(key, text) {
+    notices[key] = text;
+    const message = Object.values(notices).filter(Boolean).join(' · ');
+    notice.textContent = message;
+    notice.hidden = !message;
+  }
+
+  function showFatal(message) {
+    failed = true;
+    const box = document.createElement('div');
+    box.className = 'map-error';
+    box.textContent = message;
+    frame.appendChild(box);
+  }
+
+  function formatNumber(value, digits, unit) {
+    const number = Number(value);
+    if (value == null || !Number.isFinite(number)) return '—';
+    return number.toFixed(digits) + (unit || '');
+  }
+
+  function popupRow(label, value) {
+    const row = document.createElement('div');
+    row.className = 'map-popup-row';
+    const key = document.createElement('span');
+    key.className = 'map-popup-label';
+    key.textContent = label;
+    const content = document.createElement('span');
+    content.className = 'map-popup-value';
+    content.textContent = value;
+    row.append(key, content);
+    return row;
+  }
+
+  function buildPopup(props) {
+    const root = document.createElement('div');
+    const title = document.createElement('div');
+    title.className = 'map-popup-zone';
+    title.textContent = props.zone || 'Unknown zone';
+    root.append(
+      title,
+      popupRow('Level', props.congestion_level || '—'),
+      popupRow('Score', formatNumber(props.congestion_score, 3)),
+      popupRow('Vehicles', props.vehicle_count == null ? '—' : String(props.vehicle_count)),
+      popupRow('Avg speed', formatNumber(props.avg_speed, 1, ' km/h')),
+    );
+    return root;
+  }
+
+  function ensureZoneLayer() {
+    if (!map.getSource(SOURCE_ID)) {
+      map.addSource(SOURCE_ID, { type: 'geojson', data: EMPTY_COLLECTION });
+    }
+    if (!map.getLayer(LAYER_ID)) {
+      map.addLayer({
+        id: LAYER_ID,
+        type: 'circle',
+        source: SOURCE_ID,
+        paint: {
+          'circle-radius': [
+            'interpolate', ['linear'], ['coalesce', ['get', 'congestion_score'], 0],
+            0, 7,
+            0.5, 11,
+            1, 16,
+          ],
+          'circle-color': [
+            'match', ['get', 'congestion_level'],
+            ...Object.entries(LEVEL_COLORS).flat(),
+            UNKNOWN_COLOR,
+          ],
+          'circle-stroke-width': 2,
+          'circle-stroke-color': '#080b11',
+          'circle-opacity': 0.85,
+        },
+      });
+    }
+  }
+
+  function syncData() {
+    ensureZoneLayer();
+    map.getSource(SOURCE_ID).setData(latestData || EMPTY_COLLECTION);
+  }
+
+  function fitToData() {
+    if (hasFitted || !latestData) return;
+    const bounds = new maplibregl.LngLatBounds();
+    latestData.features.forEach((feature) => {
+      const geometry = feature.geometry;
+      if (geometry && geometry.type === 'Point') bounds.extend(geometry.coordinates);
+    });
+    if (bounds.isEmpty()) return;
+    map.fitBounds(bounds, { padding: 60, maxZoom: 13, duration: 0 });
+    hasFitted = true;
+  }
+
+  function onStyleLoad() {
+    styleReady = true;
+    clearTimeout(styleTimer);
+    syncData();
+    fitToData();
+  }
+
+  function switchToOfflineStyle(reason) {
+    if (usingOfflineStyle) return;
+    usingOfflineStyle = true;
+    clearTimeout(styleTimer);
+    setNotice('basemap', reason + ' — showing zones only');
+    map.setStyle(OFFLINE_STYLE, { diff: false });
+  }
+
+  function onMapError(event) {
+    console.warn('[Map]', event && event.error ? event.error.message : String(event));
+    if (!styleReady) switchToOfflineStyle('Basemap unavailable');
+  }
+
+  function onZoneClick(event) {
+    const feature = event.features && event.features[0];
+    if (!feature) return;
+    new maplibregl.Popup({ offset: 12 })
+      .setLngLat(feature.geometry.coordinates.slice())
+      .setDOMContent(buildPopup(feature.properties || {}))
+      .addTo(map);
+  }
+
+  async function refresh() {
+    try {
+      const data = await apiGet('/export/geojson?city=' + encodeURIComponent(CITY));
+      if (!data || data.type !== 'FeatureCollection' || !Array.isArray(data.features)) {
+        throw new Error('response is not a FeatureCollection');
+      }
+      latestData = data;
+      setNotice('data', '');
+      if (map && styleReady) {
+        syncData();
+        fitToData();
+      }
+    } catch (error) {
+      setNotice('data', 'Zone data unavailable');
+      console.warn('[Map] zone data:', String(error.message).slice(0, 200));
+    }
+  }
+
+  function startPolling() {
+    if (pollTimer) return;
+    pollTimer = setInterval(() => {
+      if (panel.classList.contains('active') && !document.hidden) refresh();
+    }, POLL_MS);
+  }
+
+  function initMap() {
+    if (map || failed) return;
+    if (typeof maplibregl === 'undefined') {
+      showFatal('Map library failed to load. Check your connection and reload.');
+      return;
+    }
+    try {
+      map = new maplibregl.Map({
+        container: container,
+        style: STYLE_URL,
+        center: DEFAULT_CENTER,
+        zoom: DEFAULT_ZOOM,
+      });
+    } catch (error) {
+      showFatal('Map unavailable: ' + error.message);
+      return;
+    }
+    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+    map.on('style.load', onStyleLoad);
+    map.on('error', onMapError);
+    map.on('click', LAYER_ID, onZoneClick);
+    map.on('mouseenter', LAYER_ID, () => { map.getCanvas().style.cursor = 'pointer'; });
+    map.on('mouseleave', LAYER_ID, () => { map.getCanvas().style.cursor = ''; });
+    styleTimer = setTimeout(() => {
+      if (!styleReady) switchToOfflineStyle('Basemap timed out');
+    }, STYLE_TIMEOUT_MS);
+    startPolling();
+  }
+
+  function onContainerResize() {
+    const visible = container.clientWidth > 0 && container.clientHeight > 0;
+    if (visible) {
+      if (!map) initMap();
+      if (map) {
+        map.resize();
+        if (!wasVisible) refresh();
+      }
+    }
+    wasVisible = visible;
+  }
+
+  new ResizeObserver(onContainerResize).observe(container);
+})();
 
 
 
