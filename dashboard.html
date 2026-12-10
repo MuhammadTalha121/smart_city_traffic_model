@@ -2666,7 +2666,9 @@ function renderForecastUncertainty(prob) {
 let ws = null;
 
 function connectWebSocket(city) {
-  const url = `ws://127.0.0.1:8000/ws/live/${city}?api_key=${API_KEY}`;
+  const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+  const wsHost     = window.location.host || '127.0.0.1:8000';
+  const url        = `${wsProtocol}//${wsHost}/ws/live/${city}?api_key=${API_KEY}`;
   ws = new WebSocket(url);
 
   ws.onopen = () => {
@@ -2680,6 +2682,9 @@ function connectWebSocket(city) {
       if (data.error) return;
       updateKPIsFromWebSocket(data.zones || []);
       updateLiveZoneTable(data.zones || []);
+      if (typeof window._stisMapPush === 'function') {
+        window._stisMapPush(data.zones || []);
+      }
       document.getElementById('ws-updated-tag').textContent =
         `Updated ${new Date().toLocaleTimeString()}`;
     } catch (e) { /* ignore */ }
@@ -3804,6 +3809,47 @@ async function downloadCityComparison() {
     ensureZoneLayer();
     map.getSource(SOURCE_ID).setData(latestData || EMPTY_COLLECTION);
   }
+
+  function zonesToFeatureCollection(zones) {
+    if (!zones || !zones.length) return null;
+
+    const coordLookup = {};
+    if (latestData && latestData.features) {
+      latestData.features.forEach(function (f) {
+        if (f.geometry && f.geometry.type === 'Point' && f.properties && f.properties.zone) {
+          coordLookup[f.properties.zone] = f.geometry.coordinates;
+        }
+      });
+    }
+
+    const features = [];
+    zones.forEach(function (z) {
+      const coords = coordLookup[z.zone];
+      if (!coords) return;
+      features.push({
+        type: 'Feature',
+        geometry: { type: 'Point', coordinates: coords },
+        properties: {
+          zone:              z.zone,
+          congestion_score:  z.congestion_score,
+          congestion_level:  z.congestion_level,
+          vehicle_count:     z.vehicle_count,
+          avg_speed:         z.avg_speed,
+          weather:           z.weather,
+        },
+      });
+    });
+
+    if (!features.length) return null;
+    return { type: 'FeatureCollection', features: features };
+  }
+
+  window._stisMapPush = function (zones) {
+    const geo = zonesToFeatureCollection(zones);
+    if (!geo) return;
+    latestData = geo;
+    syncData();
+  };
 
   function fitToData() {
     if (hasFitted || !latestData) return;
