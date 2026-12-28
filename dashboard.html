@@ -2814,6 +2814,11 @@ function connectWebSocket(city) {
       if (typeof window._stisMapPush === 'function') {
         window._stisMapPush(data.zones || []);
       }
+      
+      if (typeof updateOperatorPanels === 'function') {
+        updateOperatorPanels(data.zones || []);
+      }
+
       document.getElementById('ws-updated-tag').textContent =
         `Updated ${new Date().toLocaleTimeString()}`;
     } catch (e) { /* ignore */ }
@@ -3503,6 +3508,7 @@ populateKPIs();
 loadSchedule();
 loadTollPricing();
 connectWebSocket('Riyadh');
+loadOperatorExtras('Riyadh');
 
 // Self-ping — keeps Render free tier alive (every 14 min)
 setInterval(() => fetch('/health').catch(()=>{}), 14 * 60 * 1000);
