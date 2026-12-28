@@ -552,6 +552,27 @@ API_KEY_TTL_HOURS = 72
 
 
 
+
+# === Authentication roles — canonical list ===
+# NOTE: Early plan docs used
+# 'READ_ONLY' for the read-only tier. Implementation renamed this to
+# 'VIEWER'. READ_ONLY keys created from old docs are rejected —
+# use VIEWER. See auth.py docstring.
+ROLE_DESCRIPTIONS = {
+    "ADMIN":    "Full system access. Key management, audit reports, "
+                "PDPL compliance exports, Hajj readiness simulation.",
+    "OPERATOR": "Day-to-day operations. Predictions, forecasting, "
+                "signal actuation, fleet dispatch, incident response.",
+    "VIEWER":   "Read-only analytics. Predictions, anomalies, KPI "
+                "charts. No control actions. (Plan docs call this READ_ONLY.)",
+    "AGENCY":   "External agency access. Only /agency/* endpoints — "
+                "DATEX II, GTFS-RT, traffic-status, incidents. "
+                "Scoped to allowed_cities per agency credential.",
+}
+
+
+
+
 # =========
 VIOLATION_LEDGER_PATH = 'violation_ledger.csv'
 LEDGER_GENESIS_HASH = 'MUNICIPAL_VIOLATIONS_GENESIS'
