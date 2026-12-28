@@ -1145,15 +1145,58 @@
 
     <!-- ─── Live Map tab content ─────────────────────────────────────── -->
   <div class="tab-panel" id="tab-map">
-    <div class="map-tab-content">
-      <div id="map-container"></div>
-      <div class="map-legend">
-        <div class="map-legend-title">Congestion</div>
-        <div class="map-legend-row"><span class="map-legend-dot" style="background:#4ecdc4"></span>Low</div>
-        <div class="map-legend-row"><span class="map-legend-dot" style="background:#d4af64"></span>Moderate</div>
-        <div class="map-legend-row"><span class="map-legend-dot" style="background:#e67e22"></span>High</div>
-        <div class="map-legend-row"><span class="map-legend-dot" style="background:#e74c3c"></span>Critical</div>
+    <div class="operator-grid">
+      <aside class="operator-sidebar" id="operator-sidebar">
+        <div class="op-card">
+          <div class="op-card-title">Zones</div>
+          <div id="op-zone-list" class="op-zone-list">
+            <div class="op-empty">Loading zones…</div>
+          </div>
+        </div>
+        <div class="op-card">
+          <div class="op-card-title">Anomalies</div>
+          <div class="op-metric" id="op-anomaly-count">—</div>
+          <div class="op-metric-sub" id="op-anomaly-note">Loading…</div>
+        </div>
+      </aside>
+
+      <div class="operator-map-col">
+        <div class="map-tab-content">
+          <div id="map-container"></div>
+          <div class="map-legend">
+            <div class="map-legend-title">Congestion</div>
+            <div class="map-legend-row"><span class="map-legend-dot" style="background:#4ecdc4"></span>Low</div>
+            <div class="map-legend-row"><span class="map-legend-dot" style="background:#d4af64"></span>Moderate</div>
+            <div class="map-legend-row"><span class="map-legend-dot" style="background:#e67e22"></span>High</div>
+            <div class="map-legend-row"><span class="map-legend-dot" style="background:#e74c3c"></span>Critical</div>
+          </div>
+        </div>
       </div>
+
+      <aside class="operator-panel" id="operator-panel">
+        <div class="op-card">
+          <div class="op-card-title">Live Snapshot</div>
+          <div id="op-kpi-grid" class="op-kpi-grid">
+            <div class="op-kpi"><div class="op-kpi-val">—</div><div class="op-kpi-lbl">Zones</div></div>
+            <div class="op-kpi"><div class="op-kpi-val">—</div><div class="op-kpi-lbl">Avg</div></div>
+            <div class="op-kpi"><div class="op-kpi-val">—</div><div class="op-kpi-lbl">Critical</div></div>
+            <div class="op-kpi"><div class="op-kpi-val">—</div><div class="op-kpi-lbl">High</div></div>
+          </div>
+        </div>
+        <div class="op-card">
+          <div class="op-card-title">Weather</div>
+          <div class="op-weather-card" id="op-weather-card">
+            <div class="op-metric">—</div>
+            <div class="op-metric-sub">Loading…</div>
+          </div>
+        </div>
+        <div class="op-card">
+          <div class="op-card-title">Top Zones at Risk</div>
+          <div id="op-risk-list" class="op-risk-list">
+            <div class="op-empty">No high-risk zones</div>
+          </div>
+        </div>
+      </aside>
     </div>
   </div>
 
