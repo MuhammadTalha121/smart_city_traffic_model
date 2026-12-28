@@ -2858,6 +2858,123 @@ function updateKPIsFromWebSocket(zones) {
   }
 }
 
+
+
+/* === T1-03: Operator sidebar + panel updates === */
+function updateOperatorPanels(zones) {
+  if (!Array.isArray(zones) || zones.length === 0) return;
+
+  const COLORS = {
+    'Low':      '#4ecdc4',
+    'Moderate': '#d4af64',
+    'High':     '#e67e22',
+    'Critical': '#e74c3c'
+  };
+
+  // --- Sidebar: zone list ---
+  const sidebar = document.getElementById('op-zone-list');
+  if (sidebar) {
+    sidebar.innerHTML = zones.map(function (z) {
+      const color = COLORS[z.congestion_level] || '#888';
+      const score = (z.congestion_score || 0).toFixed(2);
+      return '<div class="op-zone-row">'
+        + '<span class="op-zone-dot" style="background:' + color + '"></span>'
+        + '<span class="op-zone-name">' + z.zone + '</span>'
+        + '<span class="op-zone-score">' + score + '</span>'
+        + '</div>';
+    }).join('');
+  }
+
+  // --- Right panel: KPI summary ---
+  const kpiGrid = document.getElementById('op-kpi-grid');
+  if (kpiGrid) {
+    const total = zones.length;
+    const avg = (zones.reduce(function (s, z) { return s + (z.congestion_score || 0); }, 0) / total).toFixed(2);
+    const crit = zones.filter(function (z) { return z.congestion_level === 'Critical'; }).length;
+    const high = zones.filter(function (z) { return z.congestion_level === 'High'; }).length;
+    kpiGrid.innerHTML =
+      '<div class="op-kpi"><div class="op-kpi-val">' + total + '</div><div class="op-kpi-lbl">Zones</div></div>'
+      + '<div class="op-kpi"><div class="op-kpi-val">' + avg + '</div><div class="op-kpi-lbl">Avg</div></div>'
+      + '<div class="op-kpi"><div class="op-kpi-val" style="color:#e74c3c">' + crit + '</div><div class="op-kpi-lbl">Critical</div></div>'
+      + '<div class="op-kpi"><div class="op-kpi-val" style="color:#e67e22">' + high + '</div><div class="op-kpi-lbl">High</div></div>';
+  }
+
+  // --- Right panel: top zones at risk ---
+  const riskList = document.getElementById('op-risk-list');
+  if (riskList) {
+    const atRisk = zones
+      .filter(function (z) { return z.congestion_level === 'High' || z.congestion_level === 'Critical'; })
+      .sort(function (a, b) { return (b.congestion_score || 0) - (a.congestion_score || 0); })
+      .slice(0, 5);
+    if (atRisk.length === 0) {
+      riskList.innerHTML = '<div class="op-empty">No high-risk zones</div>';
+    } else {
+      riskList.innerHTML = atRisk.map(function (z) {
+        const cls = z.congestion_level === 'Critical' ? 'op-risk-crit' : 'op-risk-high';
+        const score = (z.congestion_score || 0).toFixed(2);
+        return '<div class="op-risk-row ' + cls + '">'
+          + '<span class="op-risk-name">' + z.zone + '</span>'
+          + '<span class="op-risk-score">' + score + '</span>'
+          + '</div>';
+      }).join('');
+    }
+  }
+}
+
+/* === T1-03: One-shot fetches for weather + anomaly count === */
+async function loadOperatorExtras(city) {
+  city = city || 'Riyadh';
+
+  // Weather nowcast — defensive parse; shows "—" if endpoint fails or shape unknown
+  try {
+    const headers = API_KEY ? { 'X-API-Key': API_KEY } : {};
+    const qs = '?city=' + encodeURIComponent(city) + (API_KEY ? '&api_key=' + encodeURIComponent(API_KEY) : '');
+    const res = await fetch('/weather/nowcast' + qs, { headers: headers });
+    if (res.ok) {
+      const data = await res.json();
+      const card = document.getElementById('op-weather-card');
+      if (card) {
+        const weather = data.weather || data.condition || data.current || '—';
+        const temp = (data.temperature_celsius !== undefined) ? data.temperature_celsius
+                  : (data.temperature !== undefined)     ? data.temperature
+                  : (data.temp !== undefined)            ? data.temp
+                  : '—';
+        card.innerHTML = '<div class="op-metric">' + weather + '</div>'
+          + '<div class="op-metric-sub">' + temp + (typeof temp === 'number' ? '°C' : '') + '</div>';
+      }
+    }
+  } catch (e) {
+    console.warn('[T1-03] /weather/nowcast fetch failed:', e);
+  }
+
+  // Anomalies count — defensive parse
+  try {
+    const headers = API_KEY ? { 'X-API-Key': API_KEY } : {};
+    const qs = '?city=' + encodeURIComponent(city) + (API_KEY ? '&api_key=' + encodeURIComponent(API_KEY) : '');
+    const res = await fetch('/anomalies' + qs, { headers: headers });
+    if (res.ok) {
+      const data = await res.json();
+      const anomalies = Array.isArray(data) ? data : (data.anomalies || data.items || data.results || []);
+      const countEl = document.getElementById('op-anomaly-count');
+      const noteEl  = document.getElementById('op-anomaly-note');
+      if (countEl) countEl.textContent = anomalies.length;
+      if (noteEl) {
+        const crit = anomalies.filter(function (a) {
+          return a.severity === 'Critical' || a.severity === 'Critical Anomaly';
+        }).length;
+        noteEl.textContent = crit > 0 ? crit + ' critical' : (anomalies.length > 0 ? 'Elevated' : 'All clear');
+      }
+    }
+  } catch (e) {
+    console.warn('[T1-03] /anomalies fetch failed:', e);
+  }
+}
+
+
+
+
+
+
 function updateLiveZoneTable(zones) {
   const wrap = document.getElementById('live-zone-table-wrap');
   if (!zones.length) {
