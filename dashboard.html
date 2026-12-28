@@ -2938,14 +2938,20 @@ async function loadOperatorExtras(city) {
     if (res.ok) {
       const data = await res.json();
       const card = document.getElementById('op-weather-card');
-      if (card) {
-        const weather = data.weather || data.condition || data.current || '—';
-        const temp = (data.temperature_celsius !== undefined) ? data.temperature_celsius
-                  : (data.temperature !== undefined)     ? data.temperature
-                  : (data.temp !== undefined)            ? data.temp
-                  : '—';
-        card.innerHTML = '<div class="op-metric">' + weather + '</div>'
-          + '<div class="op-metric-sub">' + temp + (typeof temp === 'number' ? '°C' : '') + '</div>';
+            if (card) {
+        const riskPct = (data.max_sandstorm_risk_pct !== undefined)
+          ? Number(data.max_sandstorm_risk_pct)
+          : null;
+        const forecastLen = Array.isArray(data.forecast) ? data.forecast.length : 0;
+        if (riskPct !== null && !isNaN(riskPct)) {
+          card.innerHTML =
+            '<div class="op-metric">' + riskPct.toFixed(1) + '%</div>'
+            + '<div class="op-metric-sub">Max sandstorm risk · ' + forecastLen + ' forecast points</div>';
+        } else {
+          card.innerHTML =
+            '<div class="op-metric">—</div>'
+            + '<div class="op-metric-sub">No weather data</div>';
+        }
       }
     }
   } catch (e) {
