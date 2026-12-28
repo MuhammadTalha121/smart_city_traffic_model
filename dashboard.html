@@ -2927,6 +2927,81 @@ function updateOperatorPanels(zones) {
   }
 }
 
+
+
+
+/* === T2-01: Role-based visibility === */
+function applyRoleVisibility(role) {
+  document.querySelectorAll('.role-hidden').forEach(function (el) {
+    el.classList.remove('role-hidden');
+  });
+
+  var hideSelectors = [];
+  if (role === 'VIEWER' || role === 'AGENCY') {
+    hideSelectors = [
+      '.tab-btn[data-tab="operations"]',
+      '#tab-operations',
+      '.tab-btn[data-tab="training"]',
+      '#tab-training'
+    ];
+  }
+
+  hideSelectors.forEach(function (sel) {
+    document.querySelectorAll(sel).forEach(function (el) {
+      el.classList.add('role-hidden');
+    });
+  });
+
+  var activePanel = document.querySelector('.tab-panel.active');
+  if (activePanel && activePanel.classList.contains('role-hidden')) {
+    var predictBtn = document.querySelector('.tab-btn[data-tab="predict"]');
+    if (predictBtn) predictBtn.click();
+  }
+
+  var badge = document.getElementById('role-badge');
+  if (badge) {
+    badge.textContent = role;
+    badge.style.color = role === 'ADMIN'    ? '#d4af64'
+                      : role === 'OPERATOR' ? '#5aaf8a'
+                      : role === 'VIEWER'   ? '#8ab4f8'
+                      : '#a0a0a0';
+  }
+}
+
+async function loadRole() {
+  if (!document.getElementById('role-badge')) {
+    var headerRight = document.querySelector('.header-right');
+    if (headerRight) {
+      var badge = document.createElement('span');
+      badge.id = 'role-badge';
+      badge.className = 'status-pill';
+      badge.title = 'API role (from /auth/whoami)';
+      badge.textContent = '…';
+      headerRight.appendChild(badge);
+    }
+  }
+
+  try {
+    var headers = API_KEY ? { 'X-API-Key': API_KEY } : {};
+    var res = await fetch('/auth/whoami', { headers: headers });
+    if (res.ok) {
+      var data = await res.json();
+      window.__STIS_ROLE__ = data.role;
+      window.__STIS_CITY_SCOPE__ = data.city_scope;
+      applyRoleVisibility(data.role);
+    } else {
+      var badge = document.getElementById('role-badge');
+      if (badge) badge.textContent = 'auth err ' + res.status;
+      console.warn('[T2-01] whoami returned', res.status);
+    }
+  } catch (e) {
+    console.warn('[T2-01] /auth/whoami fetch failed:', e);
+  }
+}
+
+
+
+
 /* === T1-03: One-shot fetches for weather + anomaly count === */
 async function loadOperatorExtras(city) {
   city = city || 'Riyadh';
@@ -3516,6 +3591,8 @@ loadSchedule();
 loadTollPricing();
 connectWebSocket('Riyadh');
 loadOperatorExtras('Riyadh');
+loadRole();
+
 
 // Self-ping — keeps Render free tier alive (every 14 min)
 setInterval(() => fetch('/health').catch(()=>{}), 14 * 60 * 1000);
