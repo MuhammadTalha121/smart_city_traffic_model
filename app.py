@@ -5848,6 +5848,42 @@ async def vms_active_boards(
 
 
 
+@app.get("/auth/whoami", tags=["auth"])
+def auth_whoami(auth: Dict = Depends(role_required(['VIEWER', 'OPERATOR', 'ADMIN', 'AGENCY']))):
+    """Return the role and city scope of the authenticated API key."""
+    return {"role": auth["role"], "city_scope": auth["city_scope"]}
+
+
+
+@app.get("/auth/roles", tags=["auth"])
+def auth_roles(auth: Dict = Depends(role_required(['OPERATOR', 'ADMIN']))):
+    """
+    Return all authentication roles with descriptions.
+
+    Why this exists: the system has 4 role labels (ADMIN, OPERATOR,
+    VIEWER, AGENCY) but no endpoint enumerated them. A reviewer
+    or new operator needs to see the role catalog; the frontend
+    needs it if a role selector is ever added.
+
+    Auth: OPERATOR or ADMIN (VIEWER and AGENCY do not need the
+    full catalog — VIEWER just uses the dashboard, AGENCY has
+    a separate /agency/* surface).
+    """
+    from src.config import ROLE_DESCRIPTIONS
+    return {
+        "roles": [
+            {"role": name, "description": desc}
+            for name, desc in ROLE_DESCRIPTIONS.items()
+        ],
+        "count": len(ROLE_DESCRIPTIONS),
+        "note": (
+            "Plan docs PROMPT 048 used 'READ_ONLY'; the implementation "
+            "uses 'VIEWER'. Do not create READ_ONLY keys — they will "
+            "be rejected by role_required."
+        ),
+    }
+
+
 @app.post("/auth/keys", tags=["auth"])
 def create_api_key(
     role: str = "READ_ONLY",
