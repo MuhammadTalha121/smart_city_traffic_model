@@ -945,6 +945,91 @@
     font-family: var(--font-sans, 'DM Sans', sans-serif);
     font-size: 0.72rem;
   }
+
+
+
+  /* === T1-03: Three-panel operator layout === */
+  .operator-grid {
+    display: grid;
+    grid-template-columns: 20fr 60fr 20fr;
+    grid-template-rows: 1fr;
+    gap: 1rem;
+    height: calc(100vh - 260px);
+    min-height: 520px;
+  }
+  .operator-sidebar,
+  .operator-panel {
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .operator-map-col {
+    min-height: 0;
+    overflow: hidden;
+  }
+  .op-card {
+    background: var(--bg-card, #111720);
+    border: 1px solid var(--border, rgba(255,255,255,0.06));
+    border-radius: var(--radius-md, 8px);
+    padding: 0.75rem;
+  }
+  .op-card-title {
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-secondary, #a0a0a0);
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+  }
+  .op-zone-list { display: flex; flex-direction: column; gap: 0.2rem; }
+  .op-zone-row {
+    display: flex; align-items: center; gap: 0.5rem;
+    padding: 0.3rem 0.4rem; border-radius: 4px;
+    font-size: 0.75rem;
+  }
+  .op-zone-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .op-zone-name { flex: 1; color: var(--text-primary, #f0ede8); }
+  .op-zone-score {
+    font-family: var(--font-mono); font-size: 0.7rem;
+    color: var(--text-secondary, #a0a0a0);
+  }
+  .op-metric {
+    font-family: var(--font-display); font-size: 1.5rem;
+    color: var(--text-primary, #f0ede8); line-height: 1.1;
+  }
+  .op-metric-sub {
+    font-size: 0.7rem; color: var(--text-secondary, #a0a0a0);
+    margin-top: 0.25rem;
+  }
+  .op-kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+  .op-kpi { text-align: center; padding: 0.4rem; }
+  .op-kpi-val {
+    font-family: var(--font-display); font-size: 1.1rem;
+    color: var(--text-primary, #f0ede8); line-height: 1;
+  }
+  .op-kpi-lbl {
+    font-size: 0.62rem; color: var(--text-secondary, #a0a0a0);
+    text-transform: uppercase; letter-spacing: 0.05em; margin-top: 0.2rem;
+  }
+  .op-risk-list { display: flex; flex-direction: column; gap: 0.3rem; }
+  .op-risk-row {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 0.72rem; padding: 0.35rem 0.5rem; border-radius: 4px;
+    background: rgba(255,255,255,0.03);
+  }
+  .op-risk-row.op-risk-crit { border-left: 3px solid #e74c3c; }
+  .op-risk-row.op-risk-high { border-left: 3px solid #e67e22; }
+  .op-risk-name { color: var(--text-primary, #f0ede8); }
+  .op-risk-score { font-family: var(--font-mono); color: var(--text-secondary, #a0a0a0); }
+  .op-empty {
+    font-size: 0.72rem; color: var(--text-secondary, #a0a0a0);
+    text-align: center; padding: 0.5rem;
+  }
+
+
+
 </style>
 </head>
 <body>
@@ -3844,13 +3929,6 @@ async function downloadCityComparison() {
     if (!features.length) return null;
     return { type: 'FeatureCollection', features: features };
   }
-
-  window._stisMapPush = function (zones) {
-    const geo = zonesToFeatureCollection(zones);
-    if (!geo) return;
-    latestData = geo;
-    syncData();
-  };
 
   function zonesToFeatureCollection(zones) {
     if (!zones || !zones.length) return null;
