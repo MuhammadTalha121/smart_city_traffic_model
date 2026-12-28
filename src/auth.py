@@ -39,6 +39,12 @@ def create_key(role: str, city_scope: str = 'all') -> str:
     Valid roles: OPERATOR, ADMIN, VIEWER, AGENCY.
     AGENCY role grants access to /agency/* endpoints only (PROMPT 131).
     city_scope: 'all' or comma-separated city names e.g. 'Riyadh,Jeddah'.
+
+    NOTE: Early plan docs (IMPROVEMENT_CHAIN_031_060 PROMPT 048) used
+    'READ_ONLY' for the read-only role. The implementation uses 'VIEWER'.
+    A key created with role='READ_ONLY' will be stored but rejected at
+    every role_required() check (no allowed-role list contains it).
+    Use VIEWER. Canonical name is VIEWER.
     """
     init_auth_db()
     plain_key = secrets.token_hex(32)
