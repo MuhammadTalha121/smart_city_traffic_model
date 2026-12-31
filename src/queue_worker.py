@@ -1,6 +1,7 @@
+﻿from __future__ import annotations
 """
 High-Throughput Async Telemetry Queue .
-Uses threading.Queue with a Kafka‑compatible interface.
+Uses threading.Queue with a Kafkaâ€‘compatible interface.
 """
 
 import threading
@@ -45,7 +46,7 @@ class TelemetryQueue:
         """
         Add a reading to the queue. Returns True if enqueued, False if queue is full.
         """
-        # ---- 1. Try to put into the in‑process queue ----
+        # ---- 1. Try to put into the inâ€‘process queue ----
         try:
             self.queue.put_nowait(reading)
         except Full:
