@@ -1,8 +1,9 @@
+﻿from __future__ import annotations
 import datetime
 import numpy as np
 from src.config import FEDERATED_DP_EPSILON, FEDERATED_DP_ENABLED
 from src.model import train_xgboost, prepare_features, generate_data
-
+from typing import Dict, List, Optional
 
 def add_dp_noise(params: dict, epsilon: float) -> dict:
     """
@@ -23,7 +24,7 @@ def add_dp_noise(params: dict, epsilon: float) -> dict:
 
 
 def extract_shareable_params(model) -> dict:
-    """Returns hyperparameters and performance stats — no training data.
+    """Returns hyperparameters and performance stats â€” no training data.
     If FEDERATED_DP_ENABLED is True, adds Laplace noise to numeric hyperparameters.
     """
     from sklearn.metrics import r2_score
@@ -68,7 +69,7 @@ def extract_shareable_params(model) -> dict:
 
 
 def simulate_aggregation(city_params: list) -> dict:
-    """Weighted average of hyperparameters — weight = training_r2."""
+    """Weighted average of hyperparameters â€” weight = training_r2."""
     if not city_params:
         return {}
 
@@ -106,7 +107,7 @@ def simulate_aggregation(city_params: list) -> dict:
 
 
 def apply_aggregated_params(model, aggregated_params: dict):
-    """Rebuild model with aggregated hyperparameters if they improve R²."""
+    """Rebuild model with aggregated hyperparameters if they improve RÂ²."""
     import xgboost as xgb
     from sklearn.metrics import r2_score
 
@@ -116,7 +117,7 @@ def apply_aggregated_params(model, aggregated_params: dict):
 
     incoming_r2 = aggregated_params.get('avg_training_r2', 0)
     if incoming_r2 <= current_r2:
-        return model  # no improvement — keep current model
+        return model  # no improvement â€” keep current model
 
     params = aggregated_params.get('aggregated_params', {})
     new_model = xgb.XGBRegressor(**params, random_state=42, verbosity=0)
@@ -140,7 +141,7 @@ def distribute_aggregated_model(
       - Evaluate against live model (if exists).
       - Promote if evaluation passes.
 
-    Returns per‑city results with status (promoted/rejected).
+    Returns perâ€‘city results with status (promoted/rejected).
     """
     from src.data import generate_traffic_data, apply_hourly_patterns, add_lag_features, add_cross_zone_lag_features
     from src.model import prepare_features
