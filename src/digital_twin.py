@@ -1,4 +1,5 @@
-"""Digital Twin State Sync – immutable snapshots of city traffic states."""
+﻿from __future__ import annotations
+"""Digital Twin State Sync â€“ immutable snapshots of city traffic states."""
 
 import uuid
 from datetime import datetime
@@ -55,7 +56,7 @@ class DigitalTwinState:
 def create_twin(city: str, app_state) -> DigitalTwinState:
     """
     Factory to create a twin from the current live city state.
-    Also enforces the per‑city limit (max 10 twins) by evicting the oldest.
+    Also enforces the perâ€‘city limit (max 10 twins) by evicting the oldest.
     """
     city_df = app_state.city_dfs.get(city)
     if city_df is None:
