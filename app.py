@@ -1,3 +1,4 @@
+﻿from __future__ import annotations
 import os
 import csv
 import json
@@ -7,6 +8,11 @@ from datetime import date, datetime, timedelta, timezone
 from typing import Dict, List, Tuple, Optional
 import pandas as pd
 import numpy as np
+
+
+import torch
+if not hasattr(torch.jit, "script"):
+    torch.jit.script = lambda x: x
 
 from src.cache import init_cache, cached
 
@@ -161,7 +167,7 @@ scheduler      = BackgroundScheduler()
 VALID_SOURCES = ["weather", "osm", "mock", "micromobility", 'pedestrian','real']
 
 
-# ── Quota configuration ──
+# â”€â”€ Quota configuration â”€â”€
 DAILY_QUOTA_LIMIT = int(os.getenv("DAILY_QUOTA_LIMIT", "10000"))
 QUOTA_EXEMPT_ENDPOINTS = ["/health", "/sla/current"]
 
@@ -181,7 +187,7 @@ class SignalActuateRequest(BaseModel):
     offset: float = Field(0.0, description="Phase offset in seconds")
     purpose: str = Field(
         "routine",
-        description="Command purpose — 'routine' or 'emergency_preemption'; "
+        description="Command purpose â€” 'routine' or 'emergency_preemption'; "
                      "determines escalation severity if confirmation fails (PROMPT 122).",
     )
     justification: Optional[str] = None
@@ -253,7 +259,7 @@ def require_api_key(key: str = Depends(api_key_header)) -> Dict:
     if key == API_KEY:
         return {
             'key': key,
-            'role': 'ADMIN',                    # ← uppercase
+            'role': 'ADMIN',                    # â† uppercase
             'city_scope': '*'
         }
     
@@ -270,7 +276,7 @@ def require_api_key(key: str = Depends(api_key_header)) -> Dict:
                 if key == k:
                     return {
                         'key': key,
-                        'role': role.upper(),   # ← uppercase
+                        'role': role.upper(),   # â† uppercase
                         'city_scope': city
                     }
     
@@ -305,14 +311,14 @@ def _assert_city_permitted(auth: Dict, requested_city: str) -> None:
     if city_scope.lower() != requested_city.lower():
         raise HTTPException(
             status_code=403,
-            detail=f"API key is scoped to '{city_scope}' — cannot access '{requested_city}'.",
+            detail=f"API key is scoped to '{city_scope}' â€” cannot access '{requested_city}'.",
         )
 
 def _scheduled_pipeline():
     """Run nightly pipeline and print outcome to console."""
     print(f"[Scheduler] Running nightly pipeline at {datetime.now()}")
     result = run_pipeline(city="Riyadh")
-    print(f"[Scheduler] Pipeline complete — drift: {result['drift_score']}, retrained: {result['retrained']}")
+    print(f"[Scheduler] Pipeline complete â€” drift: {result['drift_score']}, retrained: {result['retrained']}")
 
 
 def _get_active_schedule(city: str) -> dict:
@@ -578,7 +584,7 @@ async def lifespan(app: FastAPI):
             log_alert([payload])
             deliver_webhook_alert([payload], WEBHOOK_URL)
             print(f"[Nowcast] {risk}% sandstorm risk for {city} "
-                f"({peak['hours_ahead']}h out) — proactive VSL triggered")
+                f"({peak['hours_ahead']}h out) â€” proactive VSL triggered")
             
 
     scheduler.add_job(_scheduled_nowcast_vsl_check, "interval", minutes=15)
@@ -695,7 +701,6 @@ app = FastAPI(
     ),
     version     = "6.0.0",
     lifespan    = lifespan,
-    openapi_version = "3.1.0",
     contact = {
         "name" : "Muhammad Talha",
         "url"  : "https://github.com/MuhammadTalha121/smart_city_traffic_model",
@@ -713,7 +718,7 @@ app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 @app.exception_handler(LedgerIntegrityError)
 async def ledger_integrity_error_handler(request: Request, exc: LedgerIntegrityError):
     """
-    PROMPT 068 — ALERT step of the break-recovery procedure. Surfaces a
+    PROMPT 068 â€” ALERT step of the break-recovery procedure. Surfaces a
     frozen ledger as a clear, structured HTTP 503 instead of a generic
     500, so the failure (and the exact first_break_at_row to investigate)
     is visible in the API response rather than swallowed by a citation
@@ -779,7 +784,7 @@ QUEUE_DEPTH_GAUGE = _gauge('telemetry_queue_depth', 'Current telemetry queue dep
 @app.middleware("http")
 async def usage_logging_middleware(request: Request, call_next):
     """
-    Log every request to usage_log.csv and enforce daily per‑key quota.
+    Log every request to usage_log.csv and enforce daily perâ€‘key quota.
     """
     import time
 
@@ -789,7 +794,7 @@ async def usage_logging_middleware(request: Request, call_next):
     method   = request.method
     timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
-    # ── Quota check (skip for exempt endpoints and anonymous) ──
+    # â”€â”€ Quota check (skip for exempt endpoints and anonymous) â”€â”€
     if endpoint not in QUOTA_EXEMPT_ENDPOINTS and raw_key != "anonymous":
         today_usage = get_today_usage_for_key(key_hash)
         if today_usage >= DAILY_QUOTA_LIMIT:
@@ -822,12 +827,12 @@ async def usage_logging_middleware(request: Request, call_next):
                 headers={"Retry-After": str(seconds_until_midnight)}
             )
 
-    # ── Process request ──
+    # â”€â”€ Process request â”€â”€
     start = time.monotonic()
     response = await call_next(request)
     duration = round((time.monotonic() - start) * 1000, 1)
 
-    # ── Log the successful (or other) request ──
+    # â”€â”€ Log the successful (or other) request â”€â”€
     _write_usage_log({
         "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         "endpoint": endpoint,
@@ -882,7 +887,7 @@ class BatchPredictRequest(BaseModel):
 
 
 # ---------------------------------------------------------------------------
-# Public endpoints — no auth required
+# Public endpoints â€” no auth required
 # ---------------------------------------------------------------------------
 
 @app.get("/", tags=["info"])
@@ -898,7 +903,7 @@ def root():
 
 @app.get("/health", tags=["info"])
 def health():
-    """Health check — no authentication required."""
+    """Health check â€” no authentication required."""
     return {"status": "healthy"}
 
 
@@ -913,7 +918,7 @@ def dashboard():
 
 
 # ---------------------------------------------------------------------------
-# Schedule endpoint — authenticated
+# Schedule endpoint â€” authenticated
 # ---------------------------------------------------------------------------
 
 @app.get("/schedule/active", tags=["schedule"])
@@ -933,7 +938,7 @@ def schedule_active(
 
 
 # ---------------------------------------------------------------------------
-# Data source endpoints — authenticated
+# Data source endpoints â€” authenticated
 # ---------------------------------------------------------------------------
 
 @app.get("/data/source", tags=["data"])
@@ -943,9 +948,9 @@ def get_data_source(auth: Dict = Depends(require_api_key)):
         "active_source": app.state.data_source,
         "available"    : VALID_SOURCES,
         "description"  : {
-            "weather": "Open-Meteo live weather API — no key required",
-            "osm"    : "OpenStreetMap Overpass API — road network data",
-            "mock"   : "Deterministic IoT sensor simulation — always available",
+            "weather": "Open-Meteo live weather API â€” no key required",
+            "osm"    : "OpenStreetMap Overpass API â€” road network data",
+            "mock"   : "Deterministic IoT sensor simulation â€” always available",
         }
     }
 
@@ -986,7 +991,7 @@ def set_data_source(
 
 
 # ---------------------------------------------------------------------------
-# Pipeline endpoints — authenticated
+# Pipeline endpoints â€” authenticated
 # ---------------------------------------------------------------------------
 
 @app.get("/pipeline/status", tags=["pipeline"])
@@ -1099,7 +1104,7 @@ def calibration_upload(
 
 
 # ---------------------------------------------------------------------------
-# Prediction endpoints — authenticated
+# Prediction endpoints â€” authenticated
 # ---------------------------------------------------------------------------
 # @cached(expire=CACHE_TTL_PREDICT)
 @app.post("/predict", tags=["prediction"])
@@ -1150,7 +1155,7 @@ def predict(
     p      = payload.model_dump()
 
 
-    # ──  IDS validation ─────────────────────────────────────────
+    # â”€â”€  IDS validation â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     _ids_detector = SensorIntrusionDetector()
 
     _zone_df = app.state.df[app.state.df["zone"] == p["zone"]] \
@@ -1183,7 +1188,7 @@ def predict(
                 "ids_report": _ids_result,
             },
         )
-    # ── end IDS ───────────────────────────────────────────────────────────
+    # â”€â”€ end IDS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 
     active_events = get_active_events(p["city"])
@@ -1234,7 +1239,7 @@ def predict(
         _adj_cong = float(_neighbor_latest["congestion_score"].mean())
         _adj_vol  = float(_neighbor_latest["vehicle_count"].mean())
     else:
-        # No adjacency data available — neutral fallback, same convention
+        # No adjacency data available â€” neutral fallback, same convention
         # as add_cross_zone_lag_features()'s fillna (own value, not 0).
         _adj_cong = result["congestion_score"]
         _adj_vol  = p["vehicle_count"]
@@ -1288,7 +1293,7 @@ def predict(
     }
 
 
-    # ── opt-in probabilistic fields ───────────────────────────
+    # â”€â”€ opt-in probabilistic fields â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     if probabilistic:
         result["probabilistic"] = predict_with_uncertainty(
             quantile_models = app.state.quantile_models,
@@ -1297,7 +1302,7 @@ def predict(
             city            = p["city"],
             horizon_hours   = 1,
         )
-    # ── end probabilistic ─────────────────────────────────────────────────
+    # â”€â”€ end probabilistic â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 
 
@@ -1351,7 +1356,7 @@ def predict(
         hour          = p["hour"],
     )
 
-    # ── Multi-modal mobility index (PROMPT 101) ─────────────────────────
+    # â”€â”€ Multi-modal mobility index (PROMPT 101) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     try:
         mm_df    = get_adapter("micromobility").fetch(p["city"])
         mm_row   = mm_df[mm_df["zone"] == p["zone"]]
@@ -1374,7 +1379,7 @@ def predict(
     )
     result["mobility_index"] = multimodal
     result["mobility_score"] = multimodal["mobility_score"]
-    # ── end multi-modal index ───────────────────────────────────────────
+    # â”€â”€ end multi-modal index â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
     log_prediction(result, explanation, interval_width=prediction_interval["confidence_width"],
                    data_source=app.state.data_source)
@@ -1428,7 +1433,7 @@ def predict_gnn_endpoint(
     auth: Dict = Depends(role_required(["OPERATOR", "ADMIN"])),
 ):
     """
-    Get GNN‑based predictions for all zones simultaneously.
+    Get GNNâ€‘based predictions for all zones simultaneously.
 
     If hour is not provided, uses the current hour from the city DataFrame.
     Returns predictions for all zones, plus a comparison delta vs XGBoost
@@ -1555,7 +1560,7 @@ def predict_gnn_endpoint(
 
 
 # ---------------------------------------------------------------------------
-# Monitoring endpoints — authenticated
+# Monitoring endpoints â€” authenticated
 # ---------------------------------------------------------------------------
 
 @app.get("/anomalies", tags=["monitoring"])
@@ -1723,16 +1728,16 @@ def scenarios_compare(
     if abs(delta_a - delta_b) <= 0.05:
         if closures_a != closures_b:
             preferred = "scenario_a" if closures_a < closures_b else "scenario_b"
-            reason = f"Deltas within 0.05 of each other — preferred fewer zone closures ({min(closures_a, closures_b)})."
+            reason = f"Deltas within 0.05 of each other â€” preferred fewer zone closures ({min(closures_a, closures_b)})."
         else:
             preferred = "scenario_a"
-            reason = "Deltas and closure counts equivalent — defaulted to scenario_a."
+            reason = "Deltas and closure counts equivalent â€” defaulted to scenario_a."
     elif delta_a < delta_b:
         preferred = "scenario_a"
-        reason = f"Lower maximum delta ({delta_a:.2f} vs {delta_b:.2f}) — less severe worst-case impact."
+        reason = f"Lower maximum delta ({delta_a:.2f} vs {delta_b:.2f}) â€” less severe worst-case impact."
     else:
         preferred = "scenario_b"
-        reason = f"Lower maximum delta ({delta_b:.2f} vs {delta_a:.2f}) — less severe worst-case impact."
+        reason = f"Lower maximum delta ({delta_b:.2f} vs {delta_a:.2f}) â€” less severe worst-case impact."
 
     return {
         "city": city,
@@ -1863,7 +1868,7 @@ def signals_adaptive(
     auth: Dict = Depends(role_required(["OPERATOR", "ADMIN"])),
 ):
     """
-    PROMPT 107/124 — Adaptive signal timing with optional simulation-in-the-loop optimisation.
+    PROMPT 107/124 â€” Adaptive signal timing with optional simulation-in-the-loop optimisation.
     
     If use_simulation=True, evaluates candidate timing plans via SUMO simulation.
     Falls back to heuristic if SUMO unavailable.
@@ -2005,12 +2010,12 @@ def get_briefing_shap(
     auth: Dict = Depends(role_required(["OPERATOR", "ADMIN"])),
 ):
     """
-    PROMPT 163 — SHAP breakdown with Arabic feature labels.
+    PROMPT 163 â€” SHAP breakdown with Arabic feature labels.
 
     Returns the top contributing factors for the zone's latest prediction,
     with both the English business label and the Arabic translation.
     Fields with untranslated=True indicate a missing label in
-    SHAP_FEATURE_NAMES_AR — a data gap, not an error.
+    SHAP_FEATURE_NAMES_AR â€” a data gap, not an error.
     Role: OPERATOR or ADMIN.
     """
     from src.model import explain_prediction_arabic
@@ -2074,7 +2079,7 @@ def corridor_optimize(
     auth: Dict = Depends(role_required(['OPERATOR', 'ADMIN'])),
 ):
     """
-    PROMPT 108 — Compute phase offsets for a corridor to create a green wave.
+    PROMPT 108 â€” Compute phase offsets for a corridor to create a green wave.
     Validates adjacency of consecutive zones. Returns per-zone offsets,
     total travel time, and expected throughput improvement. Rate limit: 10/min.
     """
@@ -2108,7 +2113,7 @@ def signals_actuate(
     auth: Dict = Depends(require_admin),
 ):
     """
-     — Send a signal timing plan to a traffic controller via
+     â€” Send a signal timing plan to a traffic controller via
     the NTCIP stub interface. ADMIN role only. Gated by ACTUATION_ENABLED
     and per-zone cooldown; every attempt (sent/rejected/error) is logged
     to signal_commands_log.csv. On a successful send, schedules a
@@ -2124,7 +2129,7 @@ def signals_actuate(
         remaining = ACTUATION_COOLDOWN_SECONDS - (now - last).total_seconds()
         raise HTTPException(
             status_code=429,
-            detail=f"Actuation cooldown active for {payload.zone} — retry in {remaining:.0f}s.",
+            detail=f"Actuation cooldown active for {payload.zone} â€” retry in {remaining:.0f}s.",
         )
 
     controller = NTCIPStubController()
@@ -2207,7 +2212,7 @@ def signals_optimise(
     auth: Dict = Depends(role_required(["OPERATOR", "ADMIN"])),
 ):
     """
-    PROMPT 124 — Optimise signal timing using simulation-in-the-loop.
+    PROMPT 124 â€” Optimise signal timing using simulation-in-the-loop.
     Returns the best candidate plan based on simulation results.
     """
     _assert_city_permitted(auth, payload.city)
@@ -2238,7 +2243,7 @@ def signals_optimise(
 
 
 # ---------------------------------------------------------------------------
-# Tidal flow control endpoints — authenticated
+# Tidal flow control endpoints â€” authenticated
 # ---------------------------------------------------------------------------
 
 from src.config import TIDAL_ELIGIBLE_ZONES
@@ -2363,7 +2368,7 @@ def zone_emissions_report(
     auth: Dict = Depends(role_required(["OPERATOR", "ADMIN"])),
 ):
     """
-    Return per-zone CO₂ and NOx emissions for the last hour.
+    Return per-zone COâ‚‚ and NOx emissions for the last hour.
 
     Uses the latest congestion score and vehicle count from the city DataFrame,
     applies fleet composition, and calculates efficiency rating.
@@ -2393,7 +2398,7 @@ def zone_emissions_report(
         )
         results.append(emissions)
 
-    # Sort by CO₂ descending (worst first)
+    # Sort by COâ‚‚ descending (worst first)
     results.sort(key=lambda x: x["co2_kg"], reverse=True)
 
     try:
@@ -2971,7 +2976,7 @@ def roads_service_level(
     auth:    Dict = Depends(require_api_key),
 ):
     """
-    Return HCM Level of Service (A–F) and SDI for all zones.
+    Return HCM Level of Service (Aâ€“F) and SDI for all zones.
 
     Uses the latest avg_speed and road_type per zone from the city DataFrame.
     Sorted by SDI descending (worst service level first).
@@ -3386,7 +3391,7 @@ def sla_report(
 @app.get("/sla/current", tags=["sla"])
 def sla_current():
     """
-    Last 24-hour SLA metrics. Public — no authentication required.
+    Last 24-hour SLA metrics. Public â€” no authentication required.
 
     Used for public status page.
     """
@@ -3562,7 +3567,7 @@ def city_comparison_report(
         "",
         "## Summary",
         "",
-        "| City | Avg Congestion | Peak Hour | Incidents | Incident Rate (per 1000 veh) | CO₂ (kg/100 veh) | Maintenance Urgency |",
+        "| City | Avg Congestion | Peak Hour | Incidents | Incident Rate (per 1000 veh) | COâ‚‚ (kg/100 veh) | Maintenance Urgency |",
         "|------|----------------|-----------|-----------|------------------------------|------------------|---------------------|",
     ]
 
@@ -3616,13 +3621,13 @@ def export_datex(
     auth: Dict = Depends(require_api_key),
 ):
     """
-    Export traffic data in a DATEX II‑shaped JSON structure.
+    Export traffic data in a DATEX IIâ€‘shaped JSON structure.
 
     This is a minimal translation layer to demonstrate interoperability
     with systems expecting DATEX II (CEN/ISO standard for traffic data
     exchange). It covers:
-      - MeasuredDataPublication: per‑zone traffic flow, speed, congestion,
-        and CO₂ emissions.
+      - MeasuredDataPublication: perâ€‘zone traffic flow, speed, congestion,
+        and COâ‚‚ emissions.
       - SituationPublication: active anomalies (incidents/hotspots).
 
     This is NOT a full DATEX II implementation; many fields (vehicle type,
@@ -3694,8 +3699,8 @@ def export_csv(
     Query parameters:
       - city: filter by city name (e.g., Riyadh)
       - zone: filter by zone name (e.g., Zone_1)
-      - start_date: ISO date (YYYY-MM-DD) – inclusive
-      - end_date: ISO date (YYYY-MM-DD) – inclusive
+      - start_date: ISO date (YYYY-MM-DD) â€“ inclusive
+      - end_date: ISO date (YYYY-MM-DD) â€“ inclusive
       - include_anomalies: if true, adds an anomaly_flag column (1=anomalous)
 
     Returns a CSV file download.
@@ -3744,7 +3749,7 @@ def export_siri(
 ):
     """
     SIRI-shaped export (SIRI-VM VehicleActivity + SIRI-ET EstimatedTimetableDelivery).
-    Not a full SIRI implementation — see src/siri_export.py module docstring for scope.
+    Not a full SIRI implementation â€” see src/siri_export.py module docstring for scope.
     """
     if city not in app.state.city_dfs:
         raise HTTPException(status_code=404, detail=f"City '{city}' not found.")
@@ -3788,7 +3793,7 @@ def export_gtfs_rt(
     auth: Dict = Depends(require_api_key),
 ):
     """
-    GTFS-RT shaped export — VehiclePositions (from DRT) + TripUpdates
+    GTFS-RT shaped export â€” VehiclePositions (from DRT) + TripUpdates
     (from +1h congestion forecast). Not GTFS-RT compliant; see gapNote
     in the response (JSON, not protobuf; no GTFS Static companion feed).
     """
@@ -3798,7 +3803,7 @@ def export_gtfs_rt(
 
 
 
-# ── Agency Data Sharing Gateway (PROMPT 131) ─────────────────────────────────
+# â”€â”€ Agency Data Sharing Gateway (PROMPT 131) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 from src.agency_gateway import validate_agency_token, log_agency_access, assert_agency_city_permitted
 from fastapi.security import APIKeyHeader as _AgencyKeyHeader
 
@@ -3978,7 +3983,7 @@ def muroor_status(
 
 
 
-# ── Data Marketplace Export ────────────────────────────────────
+# â”€â”€ Data Marketplace Export â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 
 @app.post("/marketplace/export-request", tags=["marketplace"])
@@ -4032,7 +4037,7 @@ def marketplace_download_export(
 
 
 
-# ── Vision 2030 KPI Dashboard (PROMPT 161) ───────────────────────────────────
+# â”€â”€ Vision 2030 KPI Dashboard (PROMPT 161) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 
 @app.get("/kpi/vision-2030", tags=["kpi"])
@@ -4054,7 +4059,7 @@ def kpi_vision_2030(
 
 
 
-# ── Citizen Traveller Information API ────────────────────────────
+# â”€â”€ Citizen Traveller Information API â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 
 @app.get("/public/traffic-status", tags=["public"])
@@ -4073,10 +4078,10 @@ def public_traffic_status(
         raise HTTPException(status_code=404, detail=f"City '{city}' not found.")
 
     STATUS_AR = {
-        "Normal"   : "طبيعي",
-        "Slow"     : "بطيء",
-        "Congested": "مكتظ",
-        "Incident" : "حادث",
+        "Normal"   : "Ø·Ø¨ÙŠØ¹ÙŠ",
+        "Slow"     : "Ø¨Ø·ÙŠØ¡",
+        "Congested": "Ù…ÙƒØªØ¸",
+        "Incident" : "Ø­Ø§Ø¯Ø«",
     }
 
     df    = app.state.city_dfs[city]
@@ -4114,7 +4119,7 @@ def public_incidents(
     lang: str = "en",
 ):
     """
-    Active incidents for citizens — operational details omitted (PROMPT 133).
+    Active incidents for citizens â€” operational details omitted (PROMPT 133).
     No authentication required. Rate limit: 10 req/min per IP.
     """
     if city not in app.state.city_dfs:
@@ -4156,7 +4161,7 @@ def public_travel_advisory(
     lang: str = "en",
 ):
     """
-    Travel advisories for citizens — sandstorm, prayer window, event impacts (PROMPT 133).
+    Travel advisories for citizens â€” sandstorm, prayer window, event impacts (PROMPT 133).
     No authentication required. Rate limit: 10 req/min per IP.
     """
     from src.config import FRIDAY_PRAYER_HOURS
@@ -4169,7 +4174,7 @@ def public_travel_advisory(
         advisories.append({
             "type"             : "prayer_window",
             "message"          : "Friday prayer in progress. Expect road closures near mosques.",
-            "message_ar"       : "صلاة الجمعة جارية. توقع إغلاق الطرق بالقرب من المساجد.",
+            "message_ar"       : "ØµÙ„Ø§Ø© Ø§Ù„Ø¬Ù…Ø¹Ø© Ø¬Ø§Ø±ÙŠØ©. ØªÙˆÙ‚Ø¹ Ø¥ØºÙ„Ø§Ù‚ Ø§Ù„Ø·Ø±Ù‚ Ø¨Ø§Ù„Ù‚Ø±Ø¨ Ù…Ù† Ø§Ù„Ù…Ø³Ø§Ø¬Ø¯.",
             "recommended_action": "Delay travel by 30 minutes.",
         })
 
@@ -4183,13 +4188,13 @@ def public_travel_advisory(
                     "type"              : "sandstorm_warning",
                     "sandstorm_risk_pct": peak_risk,
                     "message"           : f"Sandstorm risk {peak_risk:.0f}%. Reduce speed and increase following distance.",
-                    "message_ar"        : f"خطر العاصفة الرملية {peak_risk:.0f}٪. قلل السرعة وزد مسافة الأمان.",
+                    "message_ar"        : f"Ø®Ø·Ø± Ø§Ù„Ø¹Ø§ØµÙØ© Ø§Ù„Ø±Ù…Ù„ÙŠØ© {peak_risk:.0f}Ùª. Ù‚Ù„Ù„ Ø§Ù„Ø³Ø±Ø¹Ø© ÙˆØ²Ø¯ Ù…Ø³Ø§ÙØ© Ø§Ù„Ø£Ù…Ø§Ù†.",
                     "recommended_action": "Avoid travel if risk exceeds 80%.",
                 })
     except Exception:
         pass
 
-        # Heat stress advisory (PROMPT 166) — summer months only, High or Extreme
+        # Heat stress advisory (PROMPT 166) â€” summer months only, High or Extreme
     try:
         from src.config import HEAT_STRESS_MONTHS, HEAT_STRESS_ASSUMED_HUMIDITY_PCT
         from src.model import calculate_heat_stress_index
@@ -4209,11 +4214,11 @@ def public_travel_advisory(
                     "wbgt_c"            : hs["wbgt_c"],
                     "risk_level"        : hs["risk_level"],
                     "message"           : (
-                        f"Heat stress {hs['risk_level']} (WBGT {hs['wbgt_c']}°C). "
+                        f"Heat stress {hs['risk_level']} (WBGT {hs['wbgt_c']}Â°C). "
                         f"{hs['recommended_action']}"
                     ),
                     "message_ar"        : (
-                        f"إجهاد حراري {hs['risk_level']} (WBGT {hs['wbgt_c']}°C). "
+                        f"Ø¥Ø¬Ù‡Ø§Ø¯ Ø­Ø±Ø§Ø±ÙŠ {hs['risk_level']} (WBGT {hs['wbgt_c']}Â°C). "
                         f"{hs['recommended_action']}"
                     ),
                     "recommended_action": hs["recommended_action"],
@@ -4234,7 +4239,7 @@ def public_travel_advisory(
                 "type"              : "congestion_advisory",
                 "affected_zones"    : congested_zones,
                 "message"           : f"Heavy traffic in {', '.join(congested_zones)}. Consider alternate routes.",
-                "message_ar"        : f"حركة مرور كثيفة في {', '.join(congested_zones)}. يُنصح بسلوك طرق بديلة.",
+                "message_ar"        : f"Ø­Ø±ÙƒØ© Ù…Ø±ÙˆØ± ÙƒØ«ÙŠÙØ© ÙÙŠ {', '.join(congested_zones)}. ÙŠÙÙ†ØµØ­ Ø¨Ø³Ù„ÙˆÙƒ Ø·Ø±Ù‚ Ø¨Ø¯ÙŠÙ„Ø©.",
                 "recommended_action": "Use alternate routes or delay travel.",
             })
 
@@ -4294,7 +4299,7 @@ def public_journey_plan(
     lang: str = "en",
 ):
     """
-    PROMPT 164 — Inter-modal journey planner for citizens.
+    PROMPT 164 â€” Inter-modal journey planner for citizens.
 
     Computes available modes (car, walk, transit, park-and-ride) between
     origin and destination zones. Transit legs are approximate because
@@ -4370,7 +4375,7 @@ def public_weather(
         "sandstorm_risk_pct"   : peak_risk,
         "safe_to_drive"        : safe_to_drive,
         "driving_advisory"     : "Conditions are safe." if safe_to_drive else "Sandstorm risk. Drive with caution.",
-        "driving_advisory_ar"  : "الأحوال آمنة." if safe_to_drive else "خطر عاصفة رملية. تحلَّ بالحذر.",
+        "driving_advisory_ar"  : "Ø§Ù„Ø£Ø­ÙˆØ§Ù„ Ø¢Ù…Ù†Ø©." if safe_to_drive else "Ø®Ø·Ø± Ø¹Ø§ØµÙØ© Ø±Ù…Ù„ÙŠØ©. ØªØ­Ù„ÙŽÙ‘ Ø¨Ø§Ù„Ø­Ø°Ø±.",
     }
 
 
@@ -4388,7 +4393,7 @@ def public_heat_stress_advisory(
 
     Computes WBGT from current weather (temperature + humidity + wind)
     and classifies risk per Saudi labour thresholds. WBGT uses the
-    indoor approximation — see src.model.calculate_heat_stress_index
+    indoor approximation â€” see src.model.calculate_heat_stress_index
     docstring for full limitations.
 
     No authentication required. Rate limit: 10 req/min per IP.
@@ -4443,7 +4448,7 @@ def public_parking_guidance(
 
     Returns zones with predicted occupancy < 80%, sorted by walking distance
     from the target_zone (or from city centre if not provided).
-    Includes prayer‑time warning if guidance overlaps Friday prayer.
+    Includes prayerâ€‘time warning if guidance overlaps Friday prayer.
     No authentication required. Rate limit: 10 req/min per IP.
     """
     if city not in app.state.city_dfs:
@@ -4468,7 +4473,7 @@ def public_parking_guidance(
 
         # Predict next hour occupancy (simplified)
         # We'll use the existing predict_parking_occupancy if garage_id exists,
-        # but since we have per‑zone capacity, we can compute directly.
+        # but since we have perâ€‘zone capacity, we can compute directly.
         # For simplicity, we use a heuristic: occupancy increases with congestion.
         # We'll produce a 1h forecast based on historical hourly patterns.
         hour = now.hour
@@ -4509,7 +4514,7 @@ def public_parking_guidance(
         # Default: sort by available spaces descending
         available_garages.sort(key=lambda g: g["available_spaces"], reverse=True)
 
-    # 4. Prayer‑time warning
+    # 4. Prayerâ€‘time warning
     prayer_warning = False
     if now.weekday() == 4 and now.hour in FRIDAY_PRAYER_HOURS:
         prayer_warning = True
@@ -4528,7 +4533,7 @@ def public_parking_guidance(
         response["prayer_message"] = (
             "Friday prayer in progress. Parking near mosques may be limited."
             if lang == "en"
-            else "صلاة الجمعة جارية. قد تكون مواقف السيارات بالقرب من المساجد محدودة."
+            else "ØµÙ„Ø§Ø© Ø§Ù„Ø¬Ù…Ø¹Ø© Ø¬Ø§Ø±ÙŠØ©. Ù‚Ø¯ ØªÙƒÙˆÙ† Ù…ÙˆØ§Ù‚Ù Ø§Ù„Ø³ÙŠØ§Ø±Ø§Øª Ø¨Ø§Ù„Ù‚Ø±Ø¨ Ù…Ù† Ø§Ù„Ù…Ø³Ø§Ø¬Ø¯ Ù…Ø­Ø¯ÙˆØ¯Ø©."
         )
     return response
 
@@ -4537,7 +4542,7 @@ def public_parking_guidance(
 @app.get("/portal", response_class=HTMLResponse, tags=["public"])
 @limiter.limit("30/minute")
 def citizen_portal(request: Request):
-    """Bilingual citizen traffic portal — Arabic/English (PROMPT 134)."""
+    """Bilingual citizen traffic portal â€” Arabic/English (PROMPT 134)."""
     return templates.TemplateResponse(
     request=request,
     name="public_portal.html",
@@ -4869,7 +4874,7 @@ def v2x_spat(
     """
     Return the current SPaT (Signal Phase and Timing) message for a zone.
 
-    No authentication required — V2X messages are public broadcasts by design,
+    No authentication required â€” V2X messages are public broadcasts by design,
     exactly as they would be over DSRC/C-V2X radio.
 
     This is a stub. Real broadcast requires RSU hardware and CITC spectrum
@@ -4969,7 +4974,7 @@ def _estimate_route_travel_time(from_zone: str, to_zone: str, city: str) -> dict
 
 @app.get('/toll/active-pricing')
 def toll_active_pricing(city: str = 'Riyadh'):
-    """Public endpoint — no auth. Returns current toll for all tolled zones with ceiling info."""
+    """Public endpoint â€” no auth. Returns current toll for all tolled zones with ceiling info."""
     from src.config import TOLLED_ZONES
     from src.model import calculate_dynamic_toll_with_ceiling, congestion_level
     import datetime
@@ -5140,7 +5145,7 @@ def optimize_charge_load(
     if result['overload_risk']:
         action = f"Redirect incoming vehicles to {result['recommended_redirect_to']}"
     else:
-        action = "No action required — grid load within threshold"
+        action = "No action required â€” grid load within threshold"
 
     return {**result, 'recommended_action': action}
 
@@ -5185,7 +5190,7 @@ def federated_params(api_key: str = Depends(role_required(['OPERATOR', 'ADMIN'])
 
 @app.post('/federated/aggregate')
 def federated_aggregate(payload: dict, api_key: str = Depends(role_required(['OPERATOR', 'ADMIN']))):
-    """Aggregate params from multiple cities — flags for next retrain."""
+    """Aggregate params from multiple cities â€” flags for next retrain."""
     from src.federated import simulate_aggregation
     city_params = payload.get('city_params', [])
     if not city_params:
@@ -5207,7 +5212,7 @@ def federated_distribute(
 
     Requires that a prior aggregation has been stored in app.state.pending_aggregation.
     Each city's model goes through the staging gate before promotion.
-    Returns per‑city results.
+    Returns perâ€‘city results.
     """
     pending = getattr(app.state, 'pending_aggregation', None)
     if pending is None:
@@ -5298,7 +5303,7 @@ def security_audit_log(
     auth: Dict = Depends(require_admin),
 ):
     """
-     — Unified security audit log for signal actuation
+     â€” Unified security audit log for signal actuation
     rejections, IDS-blocked readings, and unconfirmed commands.
 
     Aggregates from:
@@ -5363,7 +5368,7 @@ async def noise_map(
     auth: Dict = Depends(require_api_key),
 ):
     """
-    PROMPT 041 — Returns noise estimates for all zones at current hour,
+    PROMPT 041 â€” Returns noise estimates for all zones at current hour,
     sorted loudest to quietest.
     """
     _assert_city_permitted(auth, city)
@@ -5417,7 +5422,7 @@ def green_wave(
         if dst not in ZONE_ADJACENCY.get(src, []):
             raise HTTPException(
                 status_code=400,
-                detail=f"Non-adjacent zones in route: {src} → {dst}. "
+                detail=f"Non-adjacent zones in route: {src} â†’ {dst}. "
                        f"Adjacent to {src}: {ZONE_ADJACENCY.get(src, [])}",
             )
 
@@ -5456,7 +5461,7 @@ async def crosswalk_timing(
     _key: str = Depends(require_api_key),
 ):
     """
-    Return crosswalk walk‑time recommendations for all zones in the city.
+    Return crosswalk walkâ€‘time recommendations for all zones in the city.
     Schedule can be 'standard', 'friday_prayer', 'hajj', or 'event'.
     """
     # Validate city exists
@@ -5533,7 +5538,7 @@ async def heat_risk(
     if city not in app.state.city_dfs:
         raise HTTPException(status_code=404, detail=f"City '{city}' not found.")
 
-    # Fetch weather data – ensure scalars
+    # Fetch weather data â€“ ensure scalars
     from src.adapters import get_adapter
     weather_adapter = get_adapter('weather')
     try:
@@ -5866,7 +5871,7 @@ def auth_roles(auth: Dict = Depends(role_required(['OPERATOR', 'ADMIN']))):
     needs it if a role selector is ever added.
 
     Auth: OPERATOR or ADMIN (VIEWER and AGENCY do not need the
-    full catalog — VIEWER just uses the dashboard, AGENCY has
+    full catalog â€” VIEWER just uses the dashboard, AGENCY has
     a separate /agency/* surface).
     """
     from src.config import ROLE_DESCRIPTIONS
@@ -5878,7 +5883,7 @@ def auth_roles(auth: Dict = Depends(role_required(['OPERATOR', 'ADMIN']))):
         "count": len(ROLE_DESCRIPTIONS),
         "note": (
             "Plan docs PROMPT 048 used 'READ_ONLY'; the implementation "
-            "uses 'VIEWER'. Do not create READ_ONLY keys — they will "
+            "uses 'VIEWER'. Do not create READ_ONLY keys â€” they will "
             "be rejected by role_required."
         ),
     }
@@ -5910,7 +5915,7 @@ def delete_api_key(
 
 
 
-# ── Admin key management endpoints ───────────────────
+# â”€â”€ Admin key management endpoints â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 from src.pipeline import (
     add_key_to_registry, revoke_key_from_registry, list_registry_keys
 )
@@ -5927,7 +5932,7 @@ def admin_create_key(
     auth: Dict = Depends(require_admin),
 ):
     """
-    Create a new API key. Returns the full key once — store it immediately.
+    Create a new API key. Returns the full key once â€” store it immediately.
     ADMIN role required.
     """
     if body.role.upper() not in ("OPERATOR", "ADMIN"):
@@ -5961,7 +5966,7 @@ def admin_list_keys(
     auth: Dict = Depends(require_admin),
 ):
     """
-    List all keys — masked to first 8 chars only.
+    List all keys â€” masked to first 8 chars only.
     ADMIN role required.
     """
     return {"keys": list_registry_keys()}
@@ -6092,11 +6097,11 @@ def rotate_api_key(
 
 
 
-# ── System Health Endpoint ───────────────────────────────────────────
+# â”€â”€ System Health Endpoint â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 @app.get("/system/health", tags=["system"])
 def system_health():
     """
-    No‑auth health check with detailed system status.
+    Noâ€‘auth health check with detailed system status.
     Returns:
       - status: "healthy" (always)
       - model_loaded: bool
@@ -6140,7 +6145,7 @@ def training_start(auth: Dict = Depends(require_admin)):
     Begin an operator training session. Clears any stale *_training.csv
     files, then redirects all audit-trail writes (predictions, alerts,
     incidents, usage, IDS, scenario logs) to *_training.csv sibling files
-    until /training/end is called — production logs are never touched
+    until /training/end is called â€” production logs are never touched
     during an active session. Admin only.
     """
     session = start_session()
@@ -6157,7 +6162,7 @@ def training_end(auth: Dict = Depends(require_admin)):
     """
     End the active training session. Disables training mode (subsequent
     writes return to production logs) and returns a summary of actions
-    taken during the session — a row count per training log file. Admin only.
+    taken during the session â€” a row count per training log file. Admin only.
     """
     session = getattr(app.state, "training_session", None)
     summary = end_session(session)
@@ -6227,7 +6232,7 @@ async def verify_ledger(auth: Dict = Depends(role_required(['OPERATOR', 'ADMIN']
 @app.get("/ledger/verify", tags=["citations"])
 async def ledger_verify(auth: Dict = Depends(role_required(['OPERATOR', 'ADMIN']))):
     """
-    PROMPT 068 — on-demand ledger chain verification at its own
+    PROMPT 068 â€” on-demand ledger chain verification at its own
     /ledger/verify path. Functionally identical to /citations/verify-ledger
     (kept unchanged above for backward compatibility with existing tests
     and clients) but returns verify_ledger_chain()'s PROMPT 068 key names
@@ -6359,7 +6364,7 @@ async def parking_occupancy_forecast(
     auth: Dict = Depends(require_api_key),
 ):
     """
-    Return 3‑hour parking occupancy forecast for all garages in the city.
+    Return 3â€‘hour parking occupancy forecast for all garages in the city.
 
     Uses the latest congestion score for each garage's zone.
     """
@@ -6384,7 +6389,7 @@ async def parking_occupancy_forecast(
             congestion = float(zone_row.iloc[0]['congestion_score'])
             hour = int(zone_row.iloc[0]['hour'])
 
-        # Simulate current fill rate based on congestion (0.3–0.9)
+        # Simulate current fill rate based on congestion (0.3â€“0.9)
         # We'll set current_fill_rate = 0.3 + congestion * 0.6
         current_fill = 0.3 + congestion * 0.6
         current_fill = min(current_fill, 0.95)
@@ -6668,7 +6673,7 @@ def rl_recommend_timing_endpoint(
 ):
     """
     Use the trained PPO agent to recommend a timing action for a zone.
-    EXPERIMENTAL — actuation requires ACTUATION_ENABLED=True and is
+    EXPERIMENTAL â€” actuation requires ACTUATION_ENABLED=True and is
     routed through the PROMPT 121 interface. ADMIN only.
     """
     from src.rl_agent import rl_recommend_timing
@@ -6986,7 +6991,7 @@ async def emergency_evacuate(
     auth: Dict = Depends(role_required(['OPERATOR', 'ADMIN'])),
 ):
     """
-    Generate capacity‑aware evacuation routes for multiple hazard zones.
+    Generate capacityâ€‘aware evacuation routes for multiple hazard zones.
 
     Requires OPERATOR or ADMIN role.
     Returns a plan with allocations, routes, clearance times, and corridor overload flags.
@@ -7118,7 +7123,7 @@ async def request_shuttle(
     latest = df.sort_values('timestamp').groupby('zone').last().reset_index()
     congestion_map = {str(row['zone']): float(row['congestion_score']) for _, row in latest.iterrows()}
 
-    # ---- Allocate – this defines `result` ----
+    # ---- Allocate â€“ this defines `result` ----
     allocator = DRTAllocator()
     result = allocator.allocate(
         requests=app.state.drt_pending_requests,
@@ -7170,7 +7175,7 @@ def incidents_active(
     Return all currently detected incidents across all zones for a city,
     sorted by severity descending (Critical first).
  
-    Runs detect_incidents() live against the latest city DataFrame —
+    Runs detect_incidents() live against the latest city DataFrame â€”
     no caching, always reflects current conditions.
  
     Each incident entry includes: zone, severity, speed_drop_pct,
@@ -7191,7 +7196,7 @@ def incidents_active(
         if result["incident_detected"]:
             active.append(result)
  
-    # Sort Critical → Major → Moderate → Minor
+    # Sort Critical â†’ Major â†’ Moderate â†’ Minor
     active.sort(
         key=lambda x: _SEVERITY_ORDER.get(x.get("severity", "Minor"), 0),
         reverse=True,
@@ -7221,9 +7226,9 @@ def incidents_history(
     newest first. Returns an empty list when the log doesn't exist yet.
  
     Parameters:
-      city  — Target city (default Riyadh).
-      hours — Look-back window in hours (default 24).
-      zone  — Optional zone filter (e.g. Zone_1).
+      city  â€” Target city (default Riyadh).
+      hours â€” Look-back window in hours (default 24).
+      zone  â€” Optional zone filter (e.g. Zone_1).
  
     Rate limit: 20 req/min per IP. Role: OPERATOR or ADMIN.
     """
@@ -7448,7 +7453,7 @@ def twin_compare(
     auth: Dict = Depends(role_required(["OPERATOR", "ADMIN"])),
 ):
     """
-    Compare two digital twins (same city) and return per‑zone congestion deltas.
+    Compare two digital twins (same city) and return perâ€‘zone congestion deltas.
     Role: OPERATOR or ADMIN.
     """
     twins = getattr(app.state, "digital_twins", {})
@@ -7536,7 +7541,7 @@ def hajj_readiness_report(
 
 
 
-# ===== PROMPT 138 — paste before @app.websocket("/ws/live/{city}") =====
+# ===== PROMPT 138 â€” paste before @app.websocket("/ws/live/{city}") =====
 
 @app.get("/hajj/playbook", tags=["hajj"])
 def hajj_playbook(
@@ -7570,12 +7575,12 @@ def hajj_playbook(
         rows = "".join(
             f"<tr><td>{a['step']}</td><td>{a['action']}</td>"
             f"<td>{a['responsible_party']}</td><td>{a['time_limit_minutes']} min</td>"
-            f"<td>{'⚠️ Prayer hold' if a.get('prayer_time_hold') else '—'}</td></tr>"
+            f"<td>{'âš ï¸ Prayer hold' if a.get('prayer_time_hold') else 'â€”'}</td></tr>"
             for a in playbook["actions"]
         )
         html = f"""<!DOCTYPE html>
 <html lang="en">
-<head><meta charset="UTF-8"><title>Hajj Playbook — {incident_type}</title>
+<head><meta charset="UTF-8"><title>Hajj Playbook â€” {incident_type}</title>
 <style>
   body{{font-family:Arial,sans-serif;background:#0a0a0a;color:#e0e0e0;padding:2rem}}
   h1{{color:#f0a500}}h2{{color:#00bcd4}}
@@ -7587,7 +7592,7 @@ def hajj_playbook(
 </style></head>
 <body>
 <h1>Hajj Incident Response Playbook</h1>
-<h2>{incident_type.replace("_"," ").title()} — {severity.upper()} — Phase: {phase}</h2>
+<h2>{incident_type.replace("_"," ").title()} â€” {severity.upper()} â€” Phase: {phase}</h2>
 <p class="meta">{playbook['phase_note']}<br>
 Estimated resolution: <strong>{playbook['estimated_resolution_minutes']} min</strong> |
 Prayer constrained: <strong class="warn">{'Yes' if playbook['prayer_constrained'] else 'No'}</strong></p>
@@ -7607,7 +7612,7 @@ Prayer constrained: <strong class="warn">{'Yes' if playbook['prayer_constrained'
 
 
 # ---------------------------------------------------------------------------
-# WebSocket — real-time zone congestion streaming
+# WebSocket â€” real-time zone congestion streaming
 # ---------------------------------------------------------------------------
 
 from fastapi import WebSocket, WebSocketDisconnect
