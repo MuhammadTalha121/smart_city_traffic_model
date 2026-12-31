@@ -1,10 +1,11 @@
+﻿from __future__ import annotations
 """
 SIRI-shaped export for public transport data (CEN/TS 15531).
 
 Scope: SIRI-VM VehicleActivity (from DRT trips) and a SIRI-ET-shaped
 EstimatedTimetableDelivery derived from the existing per-zone signal
 timing snapshot (compute_signal_timing) plus evaluate_transit_priority().
-This is a SIRI-shaped export, not a full SIRI implementation — no XML,
+This is a SIRI-shaped export, not a full SIRI implementation â€” no XML,
 no publish/subscribe, no SIRI-SX/FM/CA.
 
 Known limitation: DRT has no persistent fleet-position state in this
@@ -14,7 +15,7 @@ allocation cached on app.state.last_drt_allocation by
 /transit/request-shuttle; if no allocation has run yet, the vehicle
 list is empty rather than synthesised.
 
-Similarly, TSP has no event log — evaluate_transit_priority() is a
+Similarly, TSP has no event log â€” evaluate_transit_priority() is a
 stateless per-call calculation. EstimatedTimetableDelivery here is
 derived from a representative bus_distance_m assumption
 (TSP_DETECTION_RANGE_M / 2), explicitly labelled as a snapshot
