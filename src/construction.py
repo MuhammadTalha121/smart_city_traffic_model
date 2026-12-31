@@ -1,3 +1,4 @@
+﻿from __future__ import annotations
 """Construction zone data model for dynamic road capacity reduction."""
 
 import json
@@ -311,11 +312,11 @@ def get_active_school_restrictions(
     """
     Return school zone restrictions active at the given timestamp.
 
-    Restrictions apply during the arrival window (arrival_time ±
-    arrival_window_minutes) and departure window (departure_time ±
+    Restrictions apply during the arrival window (arrival_time Â±
+    arrival_window_minutes) and departure window (departure_time Â±
     departure_window_minutes) for each configured school zone.
 
-    School zones apply on weekdays (Sunday–Thursday in Saudi Arabia) only.
+    School zones apply on weekdays (Sundayâ€“Thursday in Saudi Arabia) only.
 
     Parameters
     ----------
