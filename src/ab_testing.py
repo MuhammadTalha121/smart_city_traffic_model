@@ -1,3 +1,4 @@
+﻿from __future__ import annotations
 """
 A/B testing framework for signal timing strategies (PROMPT 149).
 
@@ -227,7 +228,7 @@ def evaluate_ab_test(test_id: str, city_df) -> Dict:
         rationale = "Insufficient data to evaluate one or both groups."
     elif abs((score_a or 0) - (score_b or 0)) < 0.01:
         winner = "tie"
-        rationale = f"Scores within 0.01 — no significant winner (A={score_a}, B={score_b})."
+        rationale = f"Scores within 0.01 â€” no significant winner (A={score_a}, B={score_b})."
     elif (score_a or 0) > (score_b or 0):
         winner = "A"
         rationale = (
