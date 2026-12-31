@@ -1,9 +1,10 @@
+﻿from __future__ import annotations
 """
 Synthetic-to-real calibration framework.
 
 Measures deviation between synthetic traffic data and real sensor counts,
 and computes/applies per-zone, per-hour multiplicative correction factors.
-Calibration is an optional overlay — absence of calibration_factors.json
+Calibration is an optional overlay â€” absence of calibration_factors.json
 means the system behaves exactly as before (no synthetic pipeline changes).
 """
 
@@ -177,7 +178,7 @@ def generate_calibration_report(synthetic_df: pd.DataFrame, real_df: pd.DataFram
         f"- **Calibration Score**: {score}\n"
         f"- **MAE**: {metrics['mae']}\n"
         f"- **MAPE**: {metrics['mape']}%\n"
-        f"- **R²**: {metrics['r2']}\n"
+        f"- **RÂ²**: {metrics['r2']}\n"
         f"- **Coverage**: {metrics['coverage_pct']}% ({metrics['matched_rows']} zone/hour combos matched)\n\n"
         f"## Interpretation\n{interpretation}\n"
     )
