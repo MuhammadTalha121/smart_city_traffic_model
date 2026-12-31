@@ -1,8 +1,9 @@
-"""Graph Neural Network foundation for zone‑based traffic prediction.
+﻿from __future__ import annotations
+"""Graph Neural Network foundation for zoneâ€‘based traffic prediction.
 
-This module provides a 2‑layer Graph Convolutional Network (GCN) that
+This module provides a 2â€‘layer Graph Convolutional Network (GCN) that
 captures spatial dependencies between adjacent zones. The GNN is an
-experimental parallel path to XGBoost — it does not replace it.
+experimental parallel path to XGBoost â€” it does not replace it.
 """
 
 import numpy as np
@@ -14,7 +15,7 @@ from typing import Dict, Tuple
 
 
 class GCN(torch.nn.Module):
-    """2‑layer GCN for regression on zone graphs."""
+    """2â€‘layer GCN for regression on zone graphs."""
 
     def __init__(self, in_channels: int, hidden_channels: int, out_channels: int):
         super().__init__()
@@ -32,7 +33,7 @@ class GCN(torch.nn.Module):
 def build_zone_graph(zone_adjacency: Dict[str, list]) -> Data:
     """Build a PyTorch Geometric Data object from ZONE_ADJACENCY.
 
-    Creates an undirected graph with self‑loops. Nodes are indexed
+    Creates an undirected graph with selfâ€‘loops. Nodes are indexed
     in the order they appear in the keys of zone_adjacency (sorted).
     """
     zones = sorted(zone_adjacency.keys())          # e.g. ['Zone_1', ..., 'Zone_5']
@@ -44,7 +45,7 @@ def build_zone_graph(zone_adjacency: Dict[str, list]) -> Data:
         for n in neighbors:
             if n in zone_to_idx:
                 v = zone_to_idx[n]
-                edge_list.append([u, v])   # undirected – will add reverse later
+                edge_list.append([u, v])   # undirected â€“ will add reverse later
 
     # Add reverse edges to make it undirected
     undirected_edges = edge_list + [[v, u] for u, v in edge_list]
@@ -53,7 +54,7 @@ def build_zone_graph(zone_adjacency: Dict[str, list]) -> Data:
     unique_edges = list(set(tuple(e) for e in undirected_edges))
     edge_index = torch.tensor(unique_edges, dtype=torch.long).t().contiguous()
 
-    # Add self‑loops (standard for GCN)
+    # Add selfâ€‘loops (standard for GCN)
     num_nodes = len(zones)
     self_loops = torch.tensor([[i, i] for i in range(num_nodes)], dtype=torch.long).t()
     edge_index = torch.cat([edge_index, self_loops], dim=1)
@@ -133,7 +134,7 @@ def train_gnn(X_node_features: np.ndarray,
             optimizer.step()
             total_loss += loss.item()
         if (epoch + 1) % 10 == 0:
-            print(f"GNN epoch {epoch+1}/{epochs} — loss: {total_loss/num_timesteps:.4f}")
+            print(f"GNN epoch {epoch+1}/{epochs} â€” loss: {total_loss/num_timesteps:.4f}")
 
     return model
 
