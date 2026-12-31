@@ -1,3 +1,4 @@
+﻿from __future__ import annotations
 import heapq
 from itertools import permutations
 from typing import List, Dict, Tuple
