@@ -1,9 +1,11 @@
+﻿from __future__ import annotations
 import requests
 import pandas as pd
 import numpy as np
 from datetime import datetime
 from abc import ABC, abstractmethod
 
+from typing import Dict, List, Optional
 
 CITY_COORDINATES = {
     'Riyadh': {'lat': 24.7136, 'lon': 46.6753},
@@ -454,7 +456,7 @@ def is_data_stale(adapter_source: str, fetched_at) -> bool:
     """
     Return True if fetched_at exceeds MAX_DATA_AGE_SECONDS for the given
     source. A source absent from MAX_DATA_AGE_SECONDS, or mapped to None
-    (e.g. 'mock'), is never stale — mock/unconfigured synthetic data has
+    (e.g. 'mock'), is never stale â€” mock/unconfigured synthetic data has
     no real-world staleness concept since nothing external can go down.
     """
     from src.config import MAX_DATA_AGE_SECONDS
@@ -478,8 +480,8 @@ class MockPedestrianFlowAdapter(BaseAdapter):
     """
     Simulate pedestrian flow counts per zone per hour.
 
-    Higher during Friday prayer post-egress (12–13), Riyadh Season evenings
-    (19–22), and rush hours (7,8,17,18). Near-zero during sandstorm.
+    Higher during Friday prayer post-egress (12â€“13), Riyadh Season evenings
+    (19â€“22), and rush hours (7,8,17,18). Near-zero during sandstorm.
     noise_level: 0.0 = deterministic, 1.0 = maximum variance.
     """
 
@@ -538,11 +540,11 @@ class RWISAdapter:
     """
     Road Weather Information System adapter .
 
-    fetch_road_conditions(zone) → dict with keys:
-        pavement_temp_c : float — surface temperature in Celsius
-        moisture_level  : float — 0.0 (dry) to 1.0 (flooded)
-        visibility_m    : float — metres; 10000 = unlimited
-        black_ice_risk  : bool  — always False for Saudi climate by default
+    fetch_road_conditions(zone) â†’ dict with keys:
+        pavement_temp_c : float â€” surface temperature in Celsius
+        moisture_level  : float â€” 0.0 (dry) to 1.0 (flooded)
+        visibility_m    : float â€” metres; 10000 = unlimited
+        black_ice_risk  : bool  â€” always False for Saudi climate by default
     """
 
     def fetch_road_conditions(self, zone: str) -> dict:
@@ -590,7 +592,7 @@ class DroneMonitoringAdapter(BaseAdapter):
 
     Returns overhead vehicle count readings with a confidence score
     derived from weather conditions. When DRONE_API_ENDPOINT is set,
-    real integration would occur here — currently the class produces
+    real integration would occur here â€” currently the class produces
     deterministic mock readings.
     """
 
@@ -660,7 +662,7 @@ class EmergencyVehicleFeed:
     """
     Emergency vehicle feed adapter (PROMPT 130).
 
-    get_active_emergency_vehicles(city) → List[dict]
+    get_active_emergency_vehicles(city) â†’ List[dict]
     Each vehicle: {id, type, current_zone, destination_zone, speed_kmh, eta_minutes}
 
     Stub returns empty list by default.
@@ -689,7 +691,7 @@ class EmergencyVehicleFeed:
                     print(f"[EmergencyVehicleFeed] Skipping vehicle missing fields: {v}")
                     continue
                 if v["type"] not in EMERGENCY_VEHICLE_TYPES:
-                    print(f"[EmergencyVehicleFeed] Unknown vehicle type '{v['type']}' — skipping")
+                    print(f"[EmergencyVehicleFeed] Unknown vehicle type '{v['type']}' â€” skipping")
                     continue
                 validated.append(v)
             return validated
@@ -737,9 +739,9 @@ class MuroorAdapter:
     """
     Bidirectional Muroor (Saudi Traffic Police) integration adapter (PROMPT 132).
 
-    Inbound:  fetch_police_incidents(city) → List[dict]
-    Outbound: push_signal_status(city, zone, status) → bool
-              push_vms_message(city, zone, message) → bool
+    Inbound:  fetch_police_incidents(city) â†’ List[dict]
+    Outbound: push_signal_status(city, zone, status) â†’ bool
+              push_vms_message(city, zone, message) â†’ bool
 
     Stub reads from MUROOR_MOCK_INCIDENTS and logs outbound to MUROOR_OUTBOUND_LOG.
     Real integration: set MUROOR_API_ENDPOINT in .env.
@@ -867,7 +869,7 @@ class RealSensorAdapter(BaseAdapter):
             elif isinstance(data, list):
                 readings = data
             else:
-                raise ValueError("Unexpected response format – expected list or object with 'readings'")
+                raise ValueError("Unexpected response format â€“ expected list or object with 'readings'")
 
             validated_rows = []
             for reading in readings:
@@ -893,7 +895,7 @@ class RealSensorAdapter(BaseAdapter):
                     }
                     validated_rows.append(row)
                 else:
-                    print(f"[RealSensorAdapter] Invalid sensor reading: {result['errors']} – skipping")
+                    print(f"[RealSensorAdapter] Invalid sensor reading: {result['errors']} â€“ skipping")
 
             if not validated_rows:
                 print(f"[RealSensorAdapter] No valid readings for {city}. Falling back to mock.")
