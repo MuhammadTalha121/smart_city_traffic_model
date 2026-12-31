@@ -1,15 +1,16 @@
+﻿from __future__ import annotations
 """
 Tamper-evident violation audit ledger.
 Hash-chained CSV storage with SHA256 integrity verification.
 
 Hashing scheme (confirmed against the existing implementation before this
-module was extended for PROMPT 068 — no change to the scheme itself):
+module was extended for PROMPT 068 â€” no change to the scheme itself):
 
     block_hash = SHA256( canonical_json(block_data) + previous_hash )
 
 where canonical_json = json.dumps(block_data, sort_keys=True,
 separators=(',', ':')), and block_data is {vehicle_id_hash, violation_type,
-zone, timestamp, penalty_sar} — it excludes block_number, previous_hash,
+zone, timestamp, penalty_sar} â€” it excludes block_number, previous_hash,
 and block_hash itself. Each row's stored previous_hash must equal the
 prior row's block_hash, chained back to LEDGER_GENESIS_HASH for block 1.
 verify_chain() and verify_ledger_chain() both check exactly this, via a
