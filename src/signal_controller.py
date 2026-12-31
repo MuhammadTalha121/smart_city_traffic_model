@@ -1,6 +1,7 @@
+﻿from __future__ import annotations
 """
 NTCIP 1202 Signal Controller Interface (Stub).
-Actuator Feedback Loop & Confirmation —.
+Actuator Feedback Loop & Confirmation â€”.
 
 Implements a standards-shaped stub interface for sending signal timing
 plans to physical traffic controllers via NTCIP 1202 (Traffic Signal
@@ -22,12 +23,12 @@ Confirmation model
 verify_timing_applied(). If it fails, one retry is scheduled 15 seconds
 later. If both attempts fail, the command is logged UNCONFIRMED and an
 alert is escalated through the existing check_thresholds()/
-deliver_webhook_alert() pipeline — Critical severity for
+deliver_webhook_alert() pipeline â€” Critical severity for
 emergency_preemption-purpose commands, Elevated otherwise. Escalations
 are deduplicated per (zone, purpose) within a 15-minute window to avoid
 notification fatigue.
 
-Every attempt — sent, rejected, error, confirmed, or unconfirmed — is
+Every attempt â€” sent, rejected, error, confirmed, or unconfirmed â€” is
 appended to signal_commands_log.csv.
 """
 
@@ -57,7 +58,7 @@ _LOG_FIELDS = [
 MIN_CYCLE_SECONDS = 30
 MAX_CYCLE_SECONDS = 180
 
-# ──  — confirmation timing ──────────────────────────
+# â”€â”€  â€” confirmation timing â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 CONFIRMATION_DELAY_S = 30
 CONFIRMATION_RETRY_DELAY_S = 15
 MAX_CONFIRMATION_ATTEMPTS = 2
@@ -66,7 +67,7 @@ _ALERT_DEDUP_WINDOW_S = 900  # 15 minutes
 # Per (zone, purpose) -> last escalation datetime. Module-level, in-process
 # only (mirrors the pattern in app.py's _last_alert_sent for congestion/
 # incident alerts, kept local here since signal_controller.py must not
-# import app.py — that would create a circular import).
+# import app.py â€” that would create a circular import).
 _last_escalation_sent: Dict[str, datetime] = {}
 
 
@@ -112,7 +113,7 @@ class ActuationSafetyGate:
             return {"allowed": False, "reason": f"Unknown zone '{zone}'."}
 
         if zone in HAJJ_LOCKDOWN_ZONES:
-            return {"allowed": False, "reason": f"Zone '{zone}' is under Hajj lockdown — actuation blocked."}
+            return {"allowed": False, "reason": f"Zone '{zone}' is under Hajj lockdown â€” actuation blocked."}
 
         if not (MIN_CYCLE_SECONDS <= cycle_length <= MAX_CYCLE_SECONDS):
             return {
@@ -201,7 +202,7 @@ class ActuationSafetyGate:
                         f"Green phase {green_phase_seconds}s deviates "
                         f"{deviation_pct:.1f}% from ML recommendation {ml_green}s "
                         f"(threshold {ACTUATION_ML_DEVIATION_THRESHOLD_PCT}%). "
-                        f"Provide a 'justification' field to override — this will be logged."
+                        f"Provide a 'justification' field to override â€” this will be logged."
                     ),
                     "ml_deviation_pct": deviation_pct,
                 }
@@ -311,7 +312,7 @@ class SPaTBroadcaster:
 
     Produces DSRC/C-V2X-shaped JSON messages describing current phase state
     and predicted phase end times. Real broadcast requires an RSU (Roadside
-    Unit) with spectrum allocation — this class only writes to a log and
+    Unit) with spectrum allocation â€” this class only writes to a log and
     exposes the message via the API.
 
     Message format follows SAE J2735 loosely. Not certified against the
@@ -490,7 +491,7 @@ class SPaTBroadcaster:
 
 
 # ---------------------------------------------------------------------------
-# — Actuator Feedback Loop & Confirmation
+# â€” Actuator Feedback Loop & Confirmation
 # ---------------------------------------------------------------------------
 
 def _escalate_unconfirmed_actuation(zone: str, command_id: str, expected_plan: dict) -> None:
@@ -550,10 +551,10 @@ def confirm_actuation(
     On failure, retries once after CONFIRMATION_RETRY_DELAY_S. After
     MAX_CONFIRMATION_ATTEMPTS failed attempts, logs UNCONFIRMED and
     escalates via _escalate_unconfirmed_actuation(). Intermediate failed
-    attempts (before retries are exhausted) are not logged — only the
+    attempts (before retries are exhausted) are not logged â€” only the
     final CONFIRMED or UNCONFIRMED outcome is written, per design.
 
-    This function is safe to call directly in tests (synchronous) — the
+    This function is safe to call directly in tests (synchronous) â€” the
     threading.Timer scheduling for the *first* call is the caller's
     responsibility (see POST /signals/actuate in app.py).
     """
@@ -590,7 +591,7 @@ def confirm_actuation(
         timer.start()
         return
 
-    # Retries exhausted — declare UNCONFIRMED and escalate.
+    # Retries exhausted â€” declare UNCONFIRMED and escalate.
     _log_command({
         "command_id": command_id, "timestamp": timestamp, "zone": zone,
         "cycle_length": expected_plan.get("cycle_length", ""),
