@@ -1,3 +1,4 @@
+﻿from __future__ import annotations
 import pandas as pd
 import numpy as np
 import sklearn
@@ -19,7 +20,7 @@ def is_school_holiday(city: str, check_date=None) -> bool:
     """
     Return True if check_date falls outside all configured school terms for city
     (i.e., it IS a holiday/break). Returns False (treat as term-time) if city
-    has no SCHOOL_TERM_DATES config — unknown cities default to conservative
+    has no SCHOOL_TERM_DATES config â€” unknown cities default to conservative
     assumption (term-time traffic), never synthetic holiday suppression.
     Karachi uses a different academic calendar and is intentionally excluded
     from SCHOOL_TERM_DATES; this function returns False for it.
@@ -41,9 +42,9 @@ def is_school_holiday(city: str, check_date=None) -> bool:
         start = date_type.fromisoformat(term['start'])
         end   = date_type.fromisoformat(term['end'])
         if start <= check_date <= end:
-            return False  # inside a term → not a holiday
+            return False  # inside a term â†’ not a holiday
 
-    return True  # outside all terms → holiday
+    return True  # outside all terms â†’ holiday
 
 
 
@@ -51,7 +52,7 @@ def get_active_events(city: str, check_date=None) -> List[Dict]:
     """
     Return list of recurring events active on check_date for the given city.
 
-    Handles year-wrap for multi-month events (e.g., Riyadh Season Oct–Mar).
+    Handles year-wrap for multi-month events (e.g., Riyadh Season Octâ€“Mar).
     Single-day events match on month/day only (year-agnostic).
     """
     from src.config import RECURRING_EVENTS
@@ -72,11 +73,11 @@ def get_active_events(city: str, check_date=None) -> List[Dict]:
             end_m = ev['end_month']
             current_m = check_date.month
             if start_m <= end_m:
-                # Non-wrapping range (e.g., Apr–Jun)
+                # Non-wrapping range (e.g., Aprâ€“Jun)
                 if start_m <= current_m <= end_m:
                     active.append(ev)
             else:
-                # Wrapping range (e.g., Oct–Mar)
+                # Wrapping range (e.g., Octâ€“Mar)
                 if current_m >= start_m or current_m <= end_m:
                     active.append(ev)
         # Single-day event (month + day)
@@ -196,7 +197,7 @@ def _resolve_hajj_multiplier(hour: int, phase_dict: dict) -> float:
 
 def apply_hajj_crowd_gradient(df: pd.DataFrame, phase: str) -> pd.DataFrame:
     """
-    PROMPT 115 — Applies zone-specific Hajj crowd density gradient with
+    PROMPT 115 â€” Applies zone-specific Hajj crowd density gradient with
     temporal wave delay on top of the base hourly pattern already applied
     by apply_hourly_patterns().
 
@@ -306,7 +307,7 @@ def apply_hourly_patterns(df: pd.DataFrame, city: str = 'Riyadh',
         # The synthetic data always starts 2025-01-01.
         # We simulate three Hajj phases across the dataset rows using
         # the row index offset modulo 5 (5-day event cycle).
-        # Phase mapping: day offset 0–1 → inbound, 2–3 → peak, 4 → outbound.
+        # Phase mapping: day offset 0â€“1 â†’ inbound, 2â€“3 â†’ peak, 4 â†’ outbound.
         PHASE_MAPS = {
             'inbound' : HAJJ_INBOUND,
             'peak'    : HAJJ_PEAK,
@@ -367,7 +368,7 @@ def apply_hourly_patterns(df: pd.DataFrame, city: str = 'Riyadh',
     
     # --- School holiday demand shift ---
     # Hajj takes priority over school holiday (mass-gathering overrides all).
-    # school_holiday suppresses the 07:00–08:00 school-run spike and boosts midday.
+    # school_holiday suppresses the 07:00â€“08:00 school-run spike and boosts midday.
     if school_holiday and not hajj:
         from src.config import SCHOOL_HOLIDAY_MULTIPLIERS
         for hour_val, mult in SCHOOL_HOLIDAY_MULTIPLIERS.items():
@@ -422,7 +423,7 @@ def validate_data(city: str = 'Riyadh', n_days: int = 30) -> pd.DataFrame:
     mean_count  = df_raw['vehicle_count'].mean()
     std_count   = df_raw['vehicle_count'].std()
     cv          = std_count / mean_count
-    record('Vehicle count — coefficient of variation', '< 0.60', cv, cv < 0.60)
+    record('Vehicle count â€” coefficient of variation', '< 0.60', cv, cv < 0.60)
 
     # --- Autocorrelation: lag-1 hourly temporal correlation
     zone_one   = df[df['zone'] == 'Zone_1'].sort_values('timestamp')
@@ -453,12 +454,12 @@ def validate_data(city: str = 'Riyadh', n_days: int = 30) -> pd.DataFrame:
     clear_speed     = df[df['weather'] == 'clear']['avg_speed'].mean()
     sandstorm_speed = df[df['weather'] == 'sandstorm']['avg_speed'].mean()
     speed_reduction = (clear_speed - sandstorm_speed) / clear_speed
-    record('Sandstorm speed reduction', '0.35–0.45', speed_reduction, 0.35 <= speed_reduction <= 0.45)
+    record('Sandstorm speed reduction', '0.35â€“0.45', speed_reduction, 0.35 <= speed_reduction <= 0.45)
 
     report = pd.DataFrame(results)
 
     print("\n" + "=" * 60)
-    print(f"  Data Validation Report — {city}")
+    print(f"  Data Validation Report â€” {city}")
     print("=" * 60)
     print(report.to_string(index=False))
     print("=" * 60)
@@ -480,7 +481,7 @@ def detect_lineage_faults(df: pd.DataFrame, source: str) -> dict:
     src/model.py (operational *traffic-pattern* anomaly detection on
     congestion/volume). This function instead asks whether the data
     itself looks like it came from a healthy sensor/API feed: repeated
-    identical readings (caching fault — e.g. Open-Meteo returning the
+    identical readings (caching fault â€” e.g. Open-Meteo returning the
     same value for hours, which is a feed problem, not real atmospheric
     stability), physically implausible speed/volume combinations (stuck
     sensor), and short-window volume spikes (ingestion-quality issue,
@@ -532,7 +533,7 @@ def detect_lineage_faults(df: pd.DataFrame, source: str) -> dict:
                     'rows_affected': len(affected),
                     'description'  : (
                         f"{zone}: avg_speed repeated identical value "
-                        f"({speeds[run_start]}) for {run_len} consecutive readings — "
+                        f"({speeds[run_start]}) for {run_len} consecutive readings â€” "
                         f"possible caching fault rather than real atmospheric stability."
                     ),
                 })
@@ -550,7 +551,7 @@ def detect_lineage_faults(df: pd.DataFrame, source: str) -> dict:
             'rows_affected': len(affected),
             'description'  : (
                 f"avg_speed below {DATA_QUALITY_SPEED_FLOOR_KMPH} km/h with nonzero "
-                f"vehicle_count in {len(affected)} row(s) — physically implausible, "
+                f"vehicle_count in {len(affected)} row(s) â€” physically implausible, "
                 f"likely a stuck or faulty speed sensor."
             ),
         })
@@ -573,7 +574,7 @@ def detect_lineage_faults(df: pd.DataFrame, source: str) -> dict:
             'rows_affected': len(affected),
             'description'  : (
                 f"vehicle_count exceeded {DATA_QUALITY_VOLUME_SPIKE_MULTIPLIER}x the "
-                f"3-reading rolling mean in {len(affected)} row(s) — flagged as an "
+                f"3-reading rolling mean in {len(affected)} row(s) â€” flagged as an "
                 f"ingestion-quality spike, distinct from detect_anomalies()'s "
                 f"traffic-pattern anomaly detection."
             ),
@@ -601,7 +602,7 @@ def validate_hajj_data(city: str = 'Riyadh', n_days: int = 30) -> pd.DataFrame:
     Validate that Hajj mode produces statistically distinct traffic patterns.
 
     Checks that Hajj peak hour vehicle_count is at least 2.5x the standard
-    Friday midday average — confirming the phase multipliers are applied correctly.
+    Friday midday average â€” confirming the phase multipliers are applied correctly.
 
     Returns
     -------
@@ -628,7 +629,7 @@ def validate_hajj_data(city: str = 'Riyadh', n_days: int = 30) -> pd.DataFrame:
             'Status'  : 'PASS' if passed else 'FAIL'
         })
 
-    # Hajj peak phase (days 2–3), peak hour 12 — zone with route multiplier
+    # Hajj peak phase (days 2â€“3), peak hour 12 â€” zone with route multiplier
     hajj_peak_rows = df_hajj[
         (df_hajj['hajj_phase'] == 'peak') &
         (df_hajj['hour'] == 12) &
@@ -641,7 +642,7 @@ def validate_hajj_data(city: str = 'Riyadh', n_days: int = 30) -> pd.DataFrame:
         (df_standard['hour'].isin(FRIDAY_PRAYER_HOURS))
     ]['vehicle_count'].mean()
 
-    # Friday midday has prayer drop — compare against standard weekday midday instead
+    # Friday midday has prayer drop â€” compare against standard weekday midday instead
     weekday_midday_mean = df_standard[
         (~df_standard['day_of_week'].isin(['Friday', 'Saturday'])) &
         (df_standard['hour'] == 12)
@@ -692,7 +693,7 @@ def validate_hajj_data(city: str = 'Riyadh', n_days: int = 30) -> pd.DataFrame:
     report = pd.DataFrame(results)
 
     print("\n" + "=" * 60)
-    print(f"  Hajj Mode Validation Report — {city}")
+    print(f"  Hajj Mode Validation Report â€” {city}")
     print("=" * 60)
     print(report.to_string(index=False))
     print("=" * 60)
@@ -736,13 +737,13 @@ def add_lag_features(df: pd.DataFrame) -> pd.DataFrame:
 def add_cross_zone_lag_features(df: pd.DataFrame, lag_hours: list = [1, 2]) -> pd.DataFrame:
     """
     Adds generic adjacent-zone lag features per ZONE_ADJACENCY:
-      adjacent_congestion_lag_{h}h    — mean congestion_score of this row's
+      adjacent_congestion_lag_{h}h    â€” mean congestion_score of this row's
                                          adjacent zones, h hours ago
-      adjacent_vehicle_count_lag_{h}h — mean vehicle_count of adjacent
+      adjacent_vehicle_count_lag_{h}h â€” mean vehicle_count of adjacent
                                          zones, h hours ago
 
     Generic (not neighbor-name-specific) because ZONE_ADJACENCY has
-    asymmetric degree — a literal per-neighbor column name would be
+    asymmetric degree â€” a literal per-neighbor column name would be
     meaningless/sparse for zones that don't share that neighbor.
 
     Must be called AFTER add_lag_features().
