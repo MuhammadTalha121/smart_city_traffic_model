@@ -1,3 +1,4 @@
+﻿from __future__ import annotations
 import pandas as pd
 import numpy as np
 import os
@@ -78,7 +79,7 @@ def generate_data(city: str = 'Riyadh') -> pd.DataFrame:
     """
     Full pipeline: generate raw data, apply hourly patterns, add lag features.
 
-    generate_traffic_data() alone does not produce congestion_score —
+    generate_traffic_data() alone does not produce congestion_score â€”
     that column is added by apply_hourly_patterns(). This wrapper exists
     so callers that need a model-ready DataFrame (with congestion_score
     and lag columns), such as src/federated.py, don't have to repeat the
@@ -114,7 +115,7 @@ def train_xgboost(X: pd.DataFrame, y: pd.Series) -> Tuple:
 
     model.fit(X_train, y_train, eval_set=[(X_test, y_test)], verbose=False)
 
-    # Compute predictions and store R² as an attribute on the model
+    # Compute predictions and store RÂ² as an attribute on the model
     y_pred = model.predict(X_test)
     model.r2 = r2_score(y_test, y_pred)
 
@@ -144,7 +145,7 @@ def evaluate_models(X: pd.DataFrame, y: pd.Series) -> pd.DataFrame:
             'Model': name,
             'MAE'  : round(mean_absolute_error(y_test, y_pred), 4),
             'RMSE' : round(np.sqrt(mean_squared_error(y_test, y_pred)), 4),
-            'R²'   : round(r2_score(y_test, y_pred), 4)
+            'RÂ²'   : round(r2_score(y_test, y_pred), 4)
         })
 
     # ---- GNN (if available) ----
@@ -173,7 +174,7 @@ def evaluate_models(X: pd.DataFrame, y: pd.Series) -> pd.DataFrame:
                 'Model': 'GNN (GCN)',
                 'MAE'  : round(mean_absolute_error(y_test_flat, y_pred_gnn), 4),
                 'RMSE' : round(np.sqrt(mean_squared_error(y_test_flat, y_pred_gnn)), 4),
-                'R²'   : round(r2_score(y_test_flat, y_pred_gnn), 4)
+                'RÂ²'   : round(r2_score(y_test_flat, y_pred_gnn), 4)
             })
         except Exception as e:
             print(f"GNN training failed: {e}")
@@ -181,11 +182,11 @@ def evaluate_models(X: pd.DataFrame, y: pd.Series) -> pd.DataFrame:
                 'Model': 'GNN (GCN)',
                 'MAE'  : None,
                 'RMSE' : None,
-                'R²'   : None
+                'RÂ²'   : None
             })
     # -----------------------------------
 
-    return pd.DataFrame(results).sort_values('R²', ascending=False).reset_index(drop=True)
+    return pd.DataFrame(results).sort_values('RÂ²', ascending=False).reset_index(drop=True)
 
 
 def congestion_level(score: float) -> str:
@@ -198,8 +199,8 @@ def congestion_level(score: float) -> str:
 
 def get_recommendation(level: str, zone: str, weather: str, city: str) -> str:
     """Return operational recommendation based on congestion level and context."""
-    sandstorm_note = ' Sandstorm protocol active — reduce speed limits.' if weather == 'sandstorm' else ''
-    prayer_context = ' Note: Friday prayer period — expect post-prayer surge.' if weather == 'clear' else ''
+    sandstorm_note = ' Sandstorm protocol active â€” reduce speed limits.' if weather == 'sandstorm' else ''
+    prayer_context = ' Note: Friday prayer period â€” expect post-prayer surge.' if weather == 'clear' else ''
 
     recommendations = {
         'Low'     : f'{zone} is clear. Normal operations.',
@@ -249,7 +250,7 @@ def recommend_tidal_flow(zone: str, hour: int, vehicle_count: float,
         if zone not in TIDAL_ELIGIBLE_ZONES:
             reason = f'{zone} is not configured for tidal flow control.'
         elif total_lanes < TIDAL_MIN_TOTAL_LANES:
-            reason = f'{zone} has only {total_lanes} lanes — minimum {TIDAL_MIN_TOTAL_LANES} required for reversal.'
+            reason = f'{zone} has only {total_lanes} lanes â€” minimum {TIDAL_MIN_TOTAL_LANES} required for reversal.'
         else:
             reason = f'Directional asymmetry {asymmetry_ratio:.2f}x is below the {TIDAL_ASYMMETRY_THRESHOLD}x threshold.'
         return {
@@ -336,21 +337,21 @@ def compare_baseline_vs_enhanced(city: str = 'Riyadh') -> pd.DataFrame:
         y_pred = model.predict(X_test)
         rows.append({
             'Model': label,
-            'R²'   : round(r2_score(y_test, y_pred), 4),
+            'RÂ²'   : round(r2_score(y_test, y_pred), 4),
             'MAE'  : round(mean_absolute_error(y_test, y_pred), 4),
             'RMSE' : round(np.sqrt(mean_squared_error(y_test, y_pred)), 4),
         })
 
     report = pd.DataFrame(rows)
-    baseline_r2  = report.loc[report['Model'] == 'Baseline', 'R²'].values[0]
-    enhanced_r2  = report.loc[report['Model'] == 'Enhanced (lag features)', 'R²'].values[0]
+    baseline_r2  = report.loc[report['Model'] == 'Baseline', 'RÂ²'].values[0]
+    enhanced_r2  = report.loc[report['Model'] == 'Enhanced (lag features)', 'RÂ²'].values[0]
     improvement  = round((enhanced_r2 - baseline_r2) / max(baseline_r2, 1e-9) * 100, 2)
 
     print("\n" + "=" * 60)
-    print("  Baseline vs Enhanced — XGBoost Comparison")
+    print("  Baseline vs Enhanced â€” XGBoost Comparison")
     print("=" * 60)
     print(report.to_string(index=False))
-    print(f"\n  R² improvement with lag features: {improvement}%")
+    print(f"\n  RÂ² improvement with lag features: {improvement}%")
     print("=" * 60 + "\n")
 
     return report
@@ -392,7 +393,7 @@ def detect_anomalies(df: pd.DataFrame) -> pd.DataFrame:
 
     def anomaly_recommendation(row):
         if row['anomaly_severity'] == 'Normal'          : return 'No action required.'
-        if row['anomaly_severity'] == 'Elevated'        : return f"Monitor {row['zone']} closely — traffic building above expected levels."
+        if row['anomaly_severity'] == 'Elevated'        : return f"Monitor {row['zone']} closely â€” traffic building above expected levels."
         if row['anomaly_severity'] == 'Anomalous'       : return f"Dispatch traffic officers to {row['zone']}. Investigate cause immediately."
         if row['anomaly_severity'] == 'Critical Anomaly': return f"CRITICAL: {row['zone']} at {row['anomaly_ratio']:.1f}x expected volume. Activate emergency protocol."
         return 'No action required.'
@@ -522,7 +523,7 @@ def compare_arima_vs_xgboost(city: str = 'Riyadh', zone: str = 'Zone_1') -> pd.D
 
     report = pd.DataFrame(rows)
     print("\n" + "=" * 60)
-    print(f"  ARIMA vs XGBoost — Forecast Comparison ({zone})")
+    print(f"  ARIMA vs XGBoost â€” Forecast Comparison ({zone})")
     print("=" * 60)
     print(report.to_string(index=False))
     print("=" * 60 + "\n")
@@ -683,8 +684,8 @@ def generate_operator_briefing(zone: str, city: str = "Riyadh", language: str = 
 
     if language == "ar":
         level_str = CONGESTION_LEVELS_AR.get(level, level)
-        action = ACTION_LABELS_AR.get(level, "لا إجراء محدد.")
-        horizon = "الساعة القادمة"
+        action = ACTION_LABELS_AR.get(level, "Ù„Ø§ Ø¥Ø¬Ø±Ø§Ø¡ Ù…Ø­Ø¯Ø¯.")
+        horizon = "Ø§Ù„Ø³Ø§Ø¹Ø© Ø§Ù„Ù‚Ø§Ø¯Ù…Ø©"
     else:
         level_str = level
         action = ACTION_LABELS_EN.get(level, "No action required.")
@@ -730,13 +731,13 @@ def compute_accident_risk(
     - Weather multiplier: sandstorm 2.5x, rain 1.8x, fog 1.6x,
       dust 1.4x, humid 1.1x, clear 1.0x
     - Rush hour adds 0.15 (high density + high speed variance)
-    - Late night (21–23) adds 0.12 (Saudi-specific: high speed, low volume)
-    - Friday prayer window (12–13, weekend) subtracts 0.10 (minimal vehicles)
+    - Late night (21â€“23) adds 0.12 (Saudi-specific: high speed, low volume)
+    - Friday prayer window (12â€“13, weekend) subtracts 0.10 (minimal vehicles)
 
     Risk levels:
     - Safe        < 0.30
-    - Elevated   0.30–0.50
-    - High Risk  0.50–0.70
+    - Elevated   0.30â€“0.50
+    - High Risk  0.50â€“0.70
     - Critical   > 0.70
 
     Returns
@@ -835,14 +836,14 @@ def compute_signal_timing(
 
     Base cycle is 90 seconds (standard urban cycle).
     Green phase proportion scales with congestion level:
-    - Low      → 0.35 green
-    - Moderate → 0.45 green
-    - High     → 0.55 green
-    - Critical → 0.65 green
+    - Low      â†’ 0.35 green
+    - Moderate â†’ 0.45 green
+    - High     â†’ 0.55 green
+    - Critical â†’ 0.65 green
 
     Saudi-specific overrides:
-    - Friday prayer window (12–13, weekend): 0.20 green — minimal demand
-    - Late night (21–23): 0.70 green — high speed, low volume, maximise throughput
+    - Friday prayer window (12â€“13, weekend): 0.20 green â€” minimal demand
+    - Late night (21â€“23): 0.70 green â€” high speed, low volume, maximise throughput
 
     Returns
     -------
@@ -861,15 +862,15 @@ def compute_signal_timing(
     }
 
     phase_ratio = BASE_GREEN_RATIOS[level]
-    rationale   = f'{level} congestion — standard {int(phase_ratio * 100)}% green phase'
+    rationale   = f'{level} congestion â€” standard {int(phase_ratio * 100)}% green phase'
 
     # Saudi overrides take precedence over congestion-based ratio
     if is_weekend and hour in (12, 13):
         phase_ratio = 0.20
-        rationale   = 'Friday prayer window — minimal demand, reduced green phase'
+        rationale   = 'Friday prayer window â€” minimal demand, reduced green phase'
     elif hour in (21, 22, 23):
         phase_ratio = 0.70
-        rationale   = 'Late night — high speed, low volume; extended green for throughput'
+        rationale   = 'Late night â€” high speed, low volume; extended green for throughput'
 
     green_seconds = round(CYCLE_SECONDS * phase_ratio)
     red_seconds   = CYCLE_SECONDS - green_seconds
@@ -893,7 +894,7 @@ def compute_adaptive_signal_timing(
     is_weekend: int,
 ) -> Dict:
     """
-    PROMPT 107 — Adjusts cycle time dynamically based on:
+    PROMPT 107 â€” Adjusts cycle time dynamically based on:
     - Local queue length (proxy: vehicle_count / road_capacity)
     - Adjacent zone saturation (spill-back risk)
     - Time-of-day base (from compute_signal_timing())
@@ -935,12 +936,12 @@ def compute_adaptive_signal_timing(
         green = max(ADAPTIVE_MIN_GREEN_S, green - reduction)
         spillback_risk = "High"
         reason = (
-            f"Neighbour congestion high ({max_adj:.2f}) — "
+            f"Neighbour congestion high ({max_adj:.2f}) â€” "
             f"green reduced to {green}s to prevent spill-back"
         )
     elif max_adj >= CONGESTION_THRESHOLDS["Moderate"]:
         spillback_risk = "Medium"
-        reason = f"Neighbour congestion moderate ({max_adj:.2f}) — no adjustment"
+        reason = f"Neighbour congestion moderate ({max_adj:.2f}) â€” no adjustment"
     else:
         spillback_risk = "Low"
         reason = base["timing_rationale"]
@@ -952,7 +953,7 @@ def compute_adaptive_signal_timing(
     if extra_green > 0:
         reason = (
             f"Queue ratio {queue_length_estimate:.2f} > {ADAPTIVE_QUEUE_THRESHOLD} "
-            f"— green extended by {extra_green}s"
+            f"â€” green extended by {extra_green}s"
         )
 
     pedestrian_demand = predict_pedestrian_crossing_demand(
@@ -987,7 +988,7 @@ def optimize_corridor_timing(
     vehicle_speed_kmph: float,
 ) -> Dict:
     """
-    PROMPT 108 — Compute phase offsets for a corridor to minimise stops.
+    PROMPT 108 â€” Compute phase offsets for a corridor to minimise stops.
 
     Parameters
     ----------
@@ -1085,14 +1086,14 @@ def get_intervention(zone: str, hour: int, congestion_level_str: str) -> Dict:
     Return demand-shifting and intervention recommendations for a zone.
 
     Three urgency tiers:
-    - Monitor  (Low / Moderate) — no action needed
-    - Advise   (High)           — suggest metro or off-peak departure
-    - Intervene (Critical)      — metro + carpool + departure window
+    - Monitor  (Low / Moderate) â€” no action needed
+    - Advise   (High)           â€” suggest metro or off-peak departure
+    - Intervene (Critical)      â€” metro + carpool + departure window
 
     Parameters
     ----------
     zone               : e.g. 'Zone_1'
-    hour               : 0–23
+    hour               : 0â€“23
     congestion_level_str: 'Low' | 'Moderate' | 'High' | 'Critical'
 
     Returns
@@ -1320,7 +1321,7 @@ def get_delivery_windows(city: str, zone: str, df: pd.DataFrame) -> Dict:
     Logic:
     - Find hours where mean congestion_score < 0.35 for that zone
     - Exclude FREIGHT_RESTRICTED_HOURS for that city/zone
-    - Exclude Friday prayer window (12–13) for Saudi cities
+    - Exclude Friday prayer window (12â€“13) for Saudi cities
     - Return recommended windows, hours to avoid, best single hour, rationale
 
     Parameters
@@ -1371,7 +1372,7 @@ def get_delivery_windows(city: str, zone: str, df: pd.DataFrame) -> Dict:
         best_hour = None
         rationale = (
             "No unrestricted low-congestion window found. "
-            "Consider early morning (02:00–05:00) or negotiate access."
+            "Consider early morning (02:00â€“05:00) or negotiate access."
         )
 
     return {
@@ -1397,7 +1398,7 @@ def optimise_freight_schedule(
     Returns top 3 windows over the next `horizon_hours` (default 48).
     Avoids:
       - Geofenced restriction hours for origin and destination
-      - Friday prayer window (12–13) for Saudi cities
+      - Friday prayer window (12â€“13) for Saudi cities
       - Predicted high congestion (score > 0.4)
       - Active events with multiplier > 1.2 during that hour
       - Active construction zones
@@ -1569,7 +1570,7 @@ def optimise_freight_schedule(
         reason = f"Rank {rank}: Low congestion ({cand['congestion_score']:.2f}), {cand['buffer_hours']}h until next restriction"
         recommendations.append({
             "rank": rank,
-            "departure_window": f"{dt.strftime('%Y-%m-%d %H:00')} – {(dt + timedelta(hours=1)).strftime('%Y-%m-%d %H:00')}",
+            "departure_window": f"{dt.strftime('%Y-%m-%d %H:00')} â€“ {(dt + timedelta(hours=1)).strftime('%Y-%m-%d %H:00')}",
             "reason": reason,
             "congestion_score": cand["congestion_score"],
             "buffer_hours": cand["buffer_hours"],
@@ -1687,7 +1688,7 @@ def compute_speed_degradation_index(
     avg_speed: float,
     road_type: str,
     weather:   str,
-    vehicle_count: float = 100.0,   # PROMPT 086 — default keeps old callers working
+    vehicle_count: float = 100.0,   # PROMPT 086 â€” default keeps old callers working
 ) -> Dict:
     from src.config import FREE_FLOW_SPEED_KMPH
 
@@ -1733,15 +1734,15 @@ def compute_pedestrian_risk(
 
     Risk categories:
       Safe      < 0.25
-      Moderate  0.25–0.50
-      Dangerous 0.50–0.75
+      Moderate  0.25â€“0.50
+      Dangerous 0.50â€“0.75
       Critical  > 0.75
 
     Parameters
     ----------
     vehicle_count : Number of vehicles in the zone.
     avg_speed     : Average speed in km/h.
-    hour          : Hour of day (0–23).
+    hour          : Hour of day (0â€“23).
     weather       : Weather condition string.
     road_type     : One of 'highway', 'arterial', 'local'.
 
@@ -1814,7 +1815,7 @@ def compute_last_mile_index(
 
     Base score = (active_scooters + active_bikes) / max(vehicle_count, 1).
     A bonus of +0.15 is added when the zone is a designated transfer hub
-    and congestion is High or Critical — indicating micro-mobility is
+    and congestion is High or Critical â€” indicating micro-mobility is
     absorbing demand that would otherwise worsen congestion.
 
     Returns float clipped to [0.0, 1.0]. Higher = better modal shift.
@@ -1857,7 +1858,7 @@ def compute_multimodal_index(
       Crisis    <  0.30
 
     bottleneck is whichever component contributes least to the total
-    (weight * component_value) — the single factor dragging the score
+    (weight * component_value) â€” the single factor dragging the score
     down the most. A component with zero weight can never be reported
     as the bottleneck even if its raw value is poor, since it isn't what
     is dragging the *score* down.
@@ -1949,7 +1950,7 @@ def compute_pavement_wear_index(
     Parameters
     ----------
     vehicle_count        : Number of vehicles in the zone.
-    congestion_score     : Current congestion score 0–1.
+    congestion_score     : Current congestion score 0â€“1.
     temperature_celsius  : Current air temperature in Celsius.
     heavy_vehicle_pct    : Fraction of heavy vehicles (default 0.10).
 
@@ -2090,7 +2091,7 @@ def generate_maintenance_schedule(
 
         for day_offset in range(planning_horizon_days):
             day_start = now + timedelta(days=day_offset)
-            for start_hour in range(0, 24, 2):  # 2‑hour step for window start
+            for start_hour in range(0, 24, 2):  # 2â€‘hour step for window start
                 window_start = day_start.replace(hour=start_hour, minute=0, second=0, microsecond=0)
                 if window_start < now:
                     continue
@@ -2102,7 +2103,7 @@ def generate_maintenance_schedule(
                 for h in range(window_hours):
                     check_time = window_start + timedelta(hours=h)
 
-                    # Skip Friday prayer window (12–13)
+                    # Skip Friday prayer window (12â€“13)
                     if check_time.weekday() == 4 and check_time.hour in FRIDAY_PRAYER_HOURS:
                         excluded = True
                         break
@@ -2136,7 +2137,7 @@ def generate_maintenance_schedule(
                     best_avg_cong = avg_cong
                     best_window = (window_start, window_end)
 
-        # If no window found, pick the earliest non‑excluded window (relax threshold)
+        # If no window found, pick the earliest nonâ€‘excluded window (relax threshold)
         if best_window is None:
             for day_offset in range(planning_horizon_days):
                 day_start = now + timedelta(days=day_offset)
@@ -2252,7 +2253,7 @@ def compute_cooperative_route(
     origin_zone      : Starting zone string e.g. 'Zone_1'.
     destination_zone : Target zone string.
     congestion_map   : {zone: congestion_score} for all zones.
-    penetration_rate : Fraction of V2X-enabled vehicles (0–1).
+    penetration_rate : Fraction of V2X-enabled vehicles (0â€“1).
 
     Returns
     -------
@@ -2394,18 +2395,18 @@ def check_toll_ceiling(zone: str, daily_toll_accumulated: float, congestion_scor
     # Circuit breaker: extreme congestion reduces toll by 50%
     if congestion_score >= TOLL_CIRCUIT_BREAKER_THRESHOLD:
         applied_toll = base_toll * TOLL_CIRCUIT_BREAKER_REDUCTION
-        reason = f"Circuit breaker active – extreme congestion ({congestion_score:.2f} >= {TOLL_CIRCUIT_BREAKER_THRESHOLD})"
+        reason = f"Circuit breaker active â€“ extreme congestion ({congestion_score:.2f} >= {TOLL_CIRCUIT_BREAKER_THRESHOLD})"
 
     # Daily ceiling: prevent exceeding max per zone per day
     if daily_toll_accumulated + applied_toll > TOLL_DAILY_CEILING_SAR:
         if daily_toll_accumulated >= TOLL_DAILY_CEILING_SAR:
             applied_toll = 0.0
             ceiling_applied = True
-            reason = f"Daily ceiling reached – zone has accumulated {daily_toll_accumulated:.2f} SAR already"
+            reason = f"Daily ceiling reached â€“ zone has accumulated {daily_toll_accumulated:.2f} SAR already"
         else:
             applied_toll = TOLL_DAILY_CEILING_SAR - daily_toll_accumulated
             ceiling_applied = True
-            reason = f"Toll capped at daily ceiling – remaining capacity {applied_toll:.2f} SAR"
+            reason = f"Toll capped at daily ceiling â€“ remaining capacity {applied_toll:.2f} SAR"
 
     return {
         'toll_amount': round(applied_toll, 2),
@@ -2502,7 +2503,7 @@ def recommend_toll_rate(
             "timestamp": ts.isoformat(),
             "recommended_rate_sar": 0.0,
             "baseline_rate_sar": 0.0,
-            "rationale": "Hajj pilgrimage route — tolling suspended per religious access obligation.",
+            "rationale": "Hajj pilgrimage route â€” tolling suspended per religious access obligation.",
             "demand_reduction_forecast_pct": 0.0,
             "hajj_exempt": True,
             "event_active": False,
@@ -2612,7 +2613,7 @@ def evaluate_transit_priority(bus_distance_m: float,
         'extension_granted_s':    extension_s,
         'priority_score':         round(priority_score, 3),
         'phase_change_requested': bus_distance_m < 50,
-        'rationale': f'{passenger_count} passengers at {bus_distance_m:.0f}m — {extension_s}s extension granted',
+        'rationale': f'{passenger_count} passengers at {bus_distance_m:.0f}m â€” {extension_s}s extension granted',
     }
 
 
@@ -2642,7 +2643,7 @@ def compute_vsl_limit(
     ----------
     weather        : Current weather condition string.
     visibility_m   : Current visibility in metres.
-    avg_speed_kmph : Current average zone speed — included in the
+    avg_speed_kmph : Current average zone speed â€” included in the
                      response for operator context.
  
     Returns
@@ -2657,13 +2658,13 @@ def compute_vsl_limit(
  
     if weather == 'clear' and visibility_m > VISIBILITY_CLEAR_THRESHOLD_M:
         recommended = VSL_DEFAULT_SPEED_KMPH
-        reason      = 'Clear visibility — default highway limit applies'
+        reason      = 'Clear visibility â€” default highway limit applies'
     elif visibility_m < 200:
         recommended = VSL_MINIMUM_SPEED_KMPH
-        reason      = f'Extreme low visibility ({visibility_m:.0f}m) — minimum safe speed'
+        reason      = f'Extreme low visibility ({visibility_m:.0f}m) â€” minimum safe speed'
     elif visibility_m < 300:
         recommended = 60
-        reason      = f'Severe visibility reduction ({visibility_m:.0f}m) — sandstorm/fog protocol'
+        reason      = f'Severe visibility reduction ({visibility_m:.0f}m) â€” sandstorm/fog protocol'
     elif visibility_m < 500:
         recommended = 80
         reason      = f'Significant visibility reduction ({visibility_m:.0f}m)'
@@ -2677,7 +2678,7 @@ def compute_vsl_limit(
 
     if school_zone:
         recommended = SCHOOL_ZONE_SPEED_LIMIT_KMPH
-        reason = f'School zone active — speed capped at {SCHOOL_ZONE_SPEED_LIMIT_KMPH} km/h'
+        reason = f'School zone active â€” speed capped at {SCHOOL_ZONE_SPEED_LIMIT_KMPH} km/h'
     else:
         recommended = (int(recommended) // VSL_STEP_SIZE_KMPH) * VSL_STEP_SIZE_KMPH
         recommended = max(VSL_MINIMUM_SPEED_KMPH, recommended)
@@ -2686,7 +2687,7 @@ def compute_vsl_limit(
     enforcement_recommended  = reduction > 40
  
     if recommended < VSL_DEFAULT_SPEED_KMPH:
-        warning_message = f'Reduce speed to {recommended} km/h — {reason.lower()}.'
+        warning_message = f'Reduce speed to {recommended} km/h â€” {reason.lower()}.'
     else:
         warning_message = 'Normal highway speed limit in effect.'
  
@@ -2708,7 +2709,7 @@ def estimate_noise_level(
     hour: int,
 ) -> dict:
     """
-    PROMPT 041 — Estimates traffic noise in dB per zone.
+    PROMPT 041 â€” Estimates traffic noise in dB per zone.
     Based on simplified FHWA TNM inputs: volume, speed, road class.
     WHO daytime limit: 53 dB.
     """
@@ -2739,7 +2740,7 @@ def estimate_noise_level(
 
 
 
-# ===== – Pedestrian crosswalk timing =====
+# ===== â€“ Pedestrian crosswalk timing =====
 
 def compute_crosswalk_timing(
     zone: str,
@@ -2753,8 +2754,8 @@ def compute_crosswalk_timing(
     Parameters
     ----------
     zone              : Zone identifier (used for context only, not in formula).
-    hour              : Hour of day (0–23).
-    congestion_score  : Current congestion score (0–1) for the zone.
+    hour              : Hour of day (0â€“23).
+    congestion_score  : Current congestion score (0â€“1) for the zone.
     schedule          : 'standard' | 'friday_prayer' | 'hajj' | 'event'
 
     Returns
@@ -2909,7 +2910,7 @@ def predict_pedestrian_crossing_demand(
 
 
 
-# ===== – Extreme Heat Infrastructure Risk Assessment =====
+# ===== â€“ Extreme Heat Infrastructure Risk Assessment =====
 
 def compute_thermal_risk(
     air_temp_celsius: float,
@@ -2919,13 +2920,13 @@ def compute_thermal_risk(
     """
     Estimate asphalt surface temperature and thermal risk for a zone.
 
-    Surface temperature = air_temp + offset (12°C) with adjustments:
-    - Sandstorm: -3°C (dust reduces solar absorption)
-    - Highway: +2°C (darker surface absorbs more heat)
+    Surface temperature = air_temp + offset (12Â°C) with adjustments:
+    - Sandstorm: -3Â°C (dust reduces solar absorption)
+    - Highway: +2Â°C (darker surface absorbs more heat)
     - Other road types: no adjustment
 
-    Risk score is the proportion above the critical asphalt temperature (55°C),
-    capped at 1.0. Maintenance alert triggered when surface_temp > 55°C.
+    Risk score is the proportion above the critical asphalt temperature (55Â°C),
+    capped at 1.0. Maintenance alert triggered when surface_temp > 55Â°C.
 
     Parameters
     ----------
@@ -2978,7 +2979,7 @@ def compute_thermal_risk(
 
 
 
-# ===== – Extreme Heat Infrastructure Risk Assessment =====
+# ===== â€“ Extreme Heat Infrastructure Risk Assessment =====
 
 def compute_thermal_risk(
     air_temp_celsius: float,
@@ -2988,13 +2989,13 @@ def compute_thermal_risk(
     """
     Estimate asphalt surface temperature and thermal risk for a zone.
 
-    Surface temperature = air_temp + offset (12°C) with adjustments:
-    - Sandstorm: -3°C (dust reduces solar absorption)
-    - Highway: +2°C (darker surface absorbs more heat)
+    Surface temperature = air_temp + offset (12Â°C) with adjustments:
+    - Sandstorm: -3Â°C (dust reduces solar absorption)
+    - Highway: +2Â°C (darker surface absorbs more heat)
     - Other road types: no adjustment
 
-    Risk score is the proportion above the critical asphalt temperature (55°C),
-    capped at 1.0. Maintenance alert triggered when surface_temp > 55°C.
+    Risk score is the proportion above the critical asphalt temperature (55Â°C),
+    capped at 1.0. Maintenance alert triggered when surface_temp > 55Â°C.
 
     Parameters
     ----------
@@ -3047,7 +3048,7 @@ def compute_thermal_risk(
 
 
 
-# =====  – Mass Event Egress Optimizer =====
+# =====  â€“ Mass Event Egress Optimizer =====
 
 def calculate_egress_plan(
     venue_id: str,
@@ -3067,7 +3068,7 @@ def calculate_egress_plan(
     ----------
     venue_id : Key from MASS_EVENT_VENUES.
     total_vehicles : Total vehicles expected to exit.
-    current_highway_load_pct : Current highway congestion (0.0–1.0) affecting capacity.
+    current_highway_load_pct : Current highway congestion (0.0â€“1.0) affecting capacity.
 
     Returns
     -------
@@ -3142,7 +3143,7 @@ def calculate_egress_plan(
 
 
 
-# =====– Variable Message Sign Content Generator =====
+# =====â€“ Variable Message Sign Content Generator =====
 
 def generate_vms_message(
     zone: str,
@@ -3236,7 +3237,7 @@ def validate_vms_message(lines: List[str]) -> Dict:
 
     Checks:
       - No forbidden pattern (e.g., UNKNOWN, N/A) appears in any line.
-      - Total word count across all lines ≤ VMS_MAX_WORDS.
+      - Total word count across all lines â‰¤ VMS_MAX_WORDS.
       - At least one action verb from VMS_REQUIRED_ACTION_VERBS appears (warning only).
 
     Returns:
@@ -3267,7 +3268,7 @@ def validate_vms_message(lines: List[str]) -> Dict:
         for verb in VMS_REQUIRED_ACTION_VERBS
     )
     if not found_verb:
-        warnings.append("No action verb found – message may be advisory only")
+        warnings.append("No action verb found â€“ message may be advisory only")
 
     return {
         "valid": len(errors) == 0,
@@ -3347,7 +3348,7 @@ def predict_parking_occupancy(
 
 def optimize_hyperparameters(X: pd.DataFrame, y: pd.Series) -> Dict:
     """
-    Run Optuna hyperparameter optimization for XGBoost using cross‑validation.
+    Run Optuna hyperparameter optimization for XGBoost using crossâ€‘validation.
 
     Uses HPO_N_TRIALS, HPO_CV_FOLDS, HPO_TIMEOUT_S, HPO_DB_PATH,
     and HPO_SEARCH_SPACE from config.
@@ -3485,7 +3486,7 @@ def calculate_pareto_routes(
 
     PROMPT 079: zone_emissions_map (zone -> aggregate CO2 kg, e.g. from
     compute_equity_summary) lets a route be penalised for passing through a zone
-    that already carries a high emissions burden — distinct from emission_score,
+    that already carries a high emissions burden â€” distinct from emission_score,
     which only measures the route's own CO2. emissions_weight is opt-in and
     defaults to 0.0, so omitting both new params reproduces prior behaviour
     and route order exactly.
@@ -3722,7 +3723,7 @@ def validate_freight_entry(
     max_weight = restrictions['max_weight_tonnes']
     restricted_hours = restrictions['restricted_hours']
 
-    # Additional prayer‑time restriction: reduce limit to 2.0 tonnes
+    # Additional prayerâ€‘time restriction: reduce limit to 2.0 tonnes
     if is_weekend and hour in FRIDAY_PRAYER_HOURS:
         max_weight = min(max_weight, 2.0)
 
@@ -3922,14 +3923,14 @@ def calculate_evacuation_routes(
     speed_map: Optional[Dict[str, float]] = None,
 ) -> Dict:
     """
-    Generate capacity‑aware evacuation routes for multiple hazard zones,
-    now with speed‑aware travel‑time estimation.
+    Generate capacityâ€‘aware evacuation routes for multiple hazard zones,
+    now with speedâ€‘aware travelâ€‘time estimation.
 
     Parameters
     ----------
     hazard_zones : list of zone IDs being evacuated.
     total_vehicles : total number of vehicles fleeing the hazard zones.
-    congestion_map : dict {zone: congestion_score} (used for tie‑breaking,
+    congestion_map : dict {zone: congestion_score} (used for tieâ€‘breaking,
                      and now also to derive default speeds if speed_map not given).
     speed_map : optional dict {zone: current speed in km/h}. If not provided,
                 uses a default of 70 km/h for all zones (urban average).
@@ -3981,7 +3982,7 @@ def calculate_evacuation_routes(
                     q.append((neighbor, path + [neighbor]))
         return []  # unreachable
 
-    # Pre‑compute paths from each hazard to each safe zone
+    # Preâ€‘compute paths from each hazard to each safe zone
     safe_zones = {name: info['zone'] for name, info in EVACUATION_SAFE_POINTS.items()}
     paths = {}  # (hazard, safe_name) -> list of zones
     for hazard in hazard_zones:
@@ -4168,7 +4169,7 @@ def train_xgboost_quantile(X: pd.DataFrame, y: pd.Series,
                             quantiles: list = [0.1, 0.5, 0.9]) -> Dict:
     """
     Train one XGBoost quantile model per requested quantile.
-    Additive to train_xgboost() — does not replace it or its callers.
+    Additive to train_xgboost() â€” does not replace it or its callers.
     Requires xgboost>=2.0 (already pinned in requirements.txt) for
     objective='reg:quantileerror'.
     """
@@ -4282,8 +4283,8 @@ def predict_with_uncertainty(
     Args:
         quantile_models: Dict with keys q10_model, q50_model, q90_model.
         X_row:           Single-row DataFrame aligned to training feature columns.
-        zone:            Zone identifier — retained for audit traceability.
-        city:            City name — retained for audit traceability.
+        zone:            Zone identifier â€” retained for audit traceability.
+        city:            City name â€” retained for audit traceability.
         horizon_hours:   Forecast horizon in hours. Values >1 widen uncertainty.
 
     Returns:
@@ -4406,7 +4407,7 @@ def compute_equity_summary(city: str, days: int = 30) -> Dict:
             "total_penalty_sar": round(total_penalty, 2),
         })
 
-    # ---- 4. Network emissions‑delta check (correlational) ----
+    # ---- 4. Network emissionsâ€‘delta check (correlational) ----
     emissions_delta_flags = None
     if len(zones) >= 2:
         avg_congestion = df_log.groupby("zone")["congestion_score"].mean().to_dict()
@@ -4564,7 +4565,7 @@ def compute_hcm_vc_ratio(vehicle_count: float, road_type: str) -> Dict:
     SDI flags any speed loss vs free-flow (including low-volume caution
     driving, e.g. fog), which isn't necessarily saturation. v/c measures
     demand against road capacity directly, so it's the better signal for
-    *is this road actually saturated* — and rises before speed visibly
+    *is this road actually saturated* â€” and rises before speed visibly
     degrades, making it a leading indicator SDI can't provide alone.
     """
     from src.config import ROAD_CAPACITY_VPH, HCM_LOS_VC_THRESHOLDS
@@ -4688,16 +4689,16 @@ def estimate_incident_clearance_time(
     Estimate minutes to clear an incident based on severity and conditions.
 
     Base clearance times (minutes):
-      Minor    → 15
-      Moderate → 30
-      Major    → 60
-      Critical → 90
+      Minor    â†’ 15
+      Moderate â†’ 30
+      Major    â†’ 60
+      Critical â†’ 90
 
     Modifiers:
-      Sandstorm   → +50 %  (emergency vehicles slowed, reduced visibility)
-      Fog / rain  → +25 %
-      Highway     → +15 %  (high-speed lanes harder to manage)
-      Local       → −10 %  (lower speeds, easier access)
+      Sandstorm   â†’ +50 %  (emergency vehicles slowed, reduced visibility)
+      Fog / rain  â†’ +25 %
+      Highway     â†’ +15 %  (high-speed lanes harder to manage)
+      Local       â†’ âˆ’10 %  (lower speeds, easier access)
 
     Returns float (minutes), minimum 5.
     """
@@ -4737,7 +4738,7 @@ def detect_incidents(
     ---------
     1. Filter to the zone; sort by timestamp.
     2. Take the most recent `window_minutes` of data (approximated as the
-       last N rows where each row represents one hour — for synthetic data).
+       last N rows where each row represents one hour â€” for synthetic data).
     3. Compute a rolling baseline speed (rows before the window).
     4. If the latest window's mean speed is < (1 - INCIDENT_SPEED_DROP_THRESHOLD)
        * baseline_speed, a speed collapse is detected.
@@ -4750,7 +4751,7 @@ def detect_incidents(
     df            : City DataFrame (from app.state.city_dfs or city_df).
     zone          : Zone identifier string.
     window_minutes: Approximate window size (used as row count for hourly data).
-    city          : City name — included in the log row.
+    city          : City name â€” included in the log row.
     log           : Whether to write to incidents_log.csv.
 
     Returns
@@ -4795,7 +4796,7 @@ def detect_incidents(
 
     # NOTE: synthetic data is hourly-granularity. window_minutes is used
     # directly as a row count (not minutes/60) since there is no finer
-    # time resolution to convert against. This is a known approximation —
+    # time resolution to convert against. This is a known approximation â€”
     # a real deployment with sub-hourly telemetry should convert properly.
     window_rows = max(1, window_minutes)
     if len(zone_df) < window_rows * 2:
@@ -4994,8 +4995,8 @@ def generate_preemption_plan(vehicle: dict, city: str) -> dict:
     - Approach zones: extend green
     - Crossing zones: hold red on conflicting approaches
 
-    Respects ACTUATION_ENABLED — returns recommendation only if False.
-    Respects HAJJ_LOCKDOWN_ZONES — cannot override without explicit admin flag.
+    Respects ACTUATION_ENABLED â€” returns recommendation only if False.
+    Respects HAJJ_LOCKDOWN_ZONES â€” cannot override without explicit admin flag.
     """
     from src.config import (
         ZONE_ADJACENCY, ACTUATION_ENABLED, HAJJ_LOCKDOWN_ZONES,
@@ -5106,7 +5107,7 @@ def _generate_candidate_plans(zone: str, city: str) -> List[dict]:
     base_cycle = current["cycle_seconds"]
     base_green = current["green_seconds"]
 
-    # Variations: ±5%, ±10%, ±15% on cycle length and green ratio
+    # Variations: Â±5%, Â±10%, Â±15% on cycle length and green ratio
     for cycle_factor in [0.85, 0.90, 0.95, 1.0, 1.05, 1.10, 1.15]:
         cycle = max(30, int(base_cycle * cycle_factor))
         # Adjust green proportionally, but also try different splits
@@ -5185,7 +5186,7 @@ def generate_hajj_playbook(
     Generate a Saudi-calibrated, ordered incident response playbook for Hajj operations.
 
     Prayer-time constraint: any action with time_limit_minutes that would execute
-    during FRIDAY_PRAYER_HOURS (12–13) has its time_limit_minutes extended by 60
+    during FRIDAY_PRAYER_HOURS (12â€“13) has its time_limit_minutes extended by 60
     and a prayer_time_hold flag added. No forced road closures are issued during Jumu'ah.
 
     Args:
@@ -5218,9 +5219,9 @@ def generate_hajj_playbook(
 
     severity_multiplier = {"minor": 1, "moderate": 2, "critical": 3}[severity]
     phase_note = {
-        "inbound":  "Pilgrims arriving — inbound corridor prioritised.",
-        "peak":     "Day of Arafat peak — all zones at maximum density.",
-        "outbound": "Mass departure — outbound corridor and Zone_1 egress critical.",
+        "inbound":  "Pilgrims arriving â€” inbound corridor prioritised.",
+        "peak":     "Day of Arafat peak â€” all zones at maximum density.",
+        "outbound": "Mass departure â€” outbound corridor and Zone_1 egress critical.",
     }[phase]
 
     # --------------- Action templates per incident type ---------------
@@ -5236,7 +5237,7 @@ def generate_hajj_playbook(
         ],
         "mass_vehicle_breakdown": [
             {"step": 1, "action": "Confirm stalled vehicles via camera feed and sensor drop in vehicle speed; log zone and lane.", "responsible_party": "Traffic Control Operator", "time_limit_minutes": 3},
-            {"step": 2, "action": "Dispatch recovery units from nearest depot (estimated 8–12 min response); update ETA on dashboard.", "responsible_party": "Incident Commander", "time_limit_minutes": 5},
+            {"step": 2, "action": "Dispatch recovery units from nearest depot (estimated 8â€“12 min response); update ETA on dashboard.", "responsible_party": "Incident Commander", "time_limit_minutes": 5},
             {"step": 3, "action": "Activate contraflow on adjacent zone if breakdown blocks > 50% of road width.", "responsible_party": "Field Unit + OPERATOR", "time_limit_minutes": 6},
             {"step": 4, "action": "Generate VMS messages: warn of reduced capacity on affected segment; suggest Zone_5 bypass.", "responsible_party": "Traffic Control Operator", "time_limit_minutes": 3},
             {"step": 5, "action": "Reroute freight and non-pilgrimage vehicles via Ring Road until clearance confirmed.", "responsible_party": "Freight Coordinator", "time_limit_minutes": 8},
@@ -5249,7 +5250,7 @@ def generate_hajj_playbook(
             {"step": 4, "action": "Issue public advisory via VMS and Saudi National Centre of Meteorology alert channel.", "responsible_party": "Incident Commander", "time_limit_minutes": 5},
             {"step": 5, "action": "Suspend open-top shuttle services and outdoor crowd management operations until visibility > 500m.", "responsible_party": "Transit Coordinator", "time_limit_minutes": 10},
             {"step": 6, "action": "Monitor sandstorm severity every 10 minutes; escalate to road closure if visibility < 50m.", "responsible_party": "Traffic Control Operator", "time_limit_minutes": 60},
-            {"step": 7, "action": "Restore normal operations in staged sequence (Zone_5 → Zone_4 → Zone_2 → Zone_3 → Zone_1) once visibility > 500m for 20 consecutive minutes.", "responsible_party": "Incident Commander", "time_limit_minutes": 120},
+            {"step": 7, "action": "Restore normal operations in staged sequence (Zone_5 â†’ Zone_4 â†’ Zone_2 â†’ Zone_3 â†’ Zone_1) once visibility > 500m for 20 consecutive minutes.", "responsible_party": "Incident Commander", "time_limit_minutes": 120},
         ],
         "medical_emergency_convoy": [
             {"step": 1, "action": "Receive convoy request from Saudi Red Crescent Authority (SRCA): confirm origin, destination, and number of vehicles.", "responsible_party": "Traffic Control Operator", "time_limit_minutes": 2},
@@ -5274,7 +5275,7 @@ def generate_hajj_playbook(
         scaled_actions.append(a)
 
     # Prayer-time constraint: flag and extend any actions that fall in Jumu'ah window
-    # "crowd_crush_risk" step 5 involves a forced road closure — never during prayer hours
+    # "crowd_crush_risk" step 5 involves a forced road closure â€” never during prayer hours
     prayer_constrained = False
     PRAYER_HOLD_ACTIONS = {"crowd_crush_risk": {5}}   # step numbers blocked during prayer
 
@@ -5464,7 +5465,7 @@ def reconstruct_incident_timeline(incident_id: int, city: str) -> Dict:
 
     # 9. Generate markdown report
     report_lines = [
-        f"# Incident Report – {incident_id}",
+        f"# Incident Report â€“ {incident_id}",
         f"**City:** {city}",
         f"**Zone:** {zone}",
         f"**Severity:** {severity}",
@@ -5473,7 +5474,7 @@ def reconstruct_incident_timeline(incident_id: int, city: str) -> Dict:
         "## Timeline",
     ]
     for ev in events:
-        report_lines.append(f"- **{ev['timestamp']}** – {ev['event_type']} – {ev.get('zone', 'N/A')} – {ev.get('value', '')}")
+        report_lines.append(f"- **{ev['timestamp']}** â€“ {ev['event_type']} â€“ {ev.get('zone', 'N/A')} â€“ {ev.get('value', '')}")
         if ev.get("details"):
             report_lines.append(f"  *Details: {ev['details']}*")
 
@@ -5488,14 +5489,14 @@ def reconstruct_incident_timeline(incident_id: int, city: str) -> Dict:
     report_lines.append("## Signal Actions")
     if signal_actions:
         for act in signal_actions:
-            report_lines.append(f"- {act.get('timestamp')}: {act.get('status')} – cycle {act.get('cycle_seconds')}s, green {act.get('green_seconds')}s")
+            report_lines.append(f"- {act.get('timestamp')}: {act.get('status')} â€“ cycle {act.get('cycle_seconds')}s, green {act.get('green_seconds')}s")
     else:
         report_lines.append("- No signal actions recorded.")
     report_lines.append("")
     report_lines.append("## Alerts Fired")
     if alerts_fired:
         for al in alerts_fired:
-            report_lines.append(f"- {al.get('timestamp')}: {al.get('alert_type')} – {al.get('severity')}")
+            report_lines.append(f"- {al.get('timestamp')}: {al.get('alert_type')} â€“ {al.get('severity')}")
     else:
         report_lines.append("- No alerts fired.")
     report_lines.append("")
@@ -5528,7 +5529,7 @@ from typing import List, Dict
 from src.adapters import RWISAdapter
 from src.config import RWIS_MOISTURE_RESCHEDULE_THRESHOLD, RWIS_VISIBILITY_RESCHEDULE_THRESHOLD_M
 
-# ── Maintenance Rescheduler (PROMPT 144) ──────────────────────────
+# â”€â”€ Maintenance Rescheduler (PROMPT 144) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 def notify_maintenance_crew(reschedule_event: Dict) -> None:
     """
@@ -5635,7 +5636,7 @@ def calculate_zone_emissions(
     distance_km: float = 1.0,
 ) -> Dict:
     """
-    Calculate per-zone CO₂ and NOx emissions based on congestion and fleet composition.
+    Calculate per-zone COâ‚‚ and NOx emissions based on congestion and fleet composition.
 
     Parameters
     ----------
@@ -5706,7 +5707,7 @@ def calculate_zone_emissions(
     co2_kg = co2_total_g / 1000.0
     nox_g = round(nox_total_g, 2)
 
-    # Efficiency rating: CO₂ per vehicle per km
+    # Efficiency rating: COâ‚‚ per vehicle per km
     co2_per_vehicle_g = co2_total_g / max(total_vehicles, 1)
     baseline = 170.0  # average petrol car
     ratio = co2_per_vehicle_g / baseline
@@ -5790,7 +5791,7 @@ def generate_sustainability_report(city: str, month: int, year: int) -> str:
 
     Reads emissions_log.csv, filters to the requested month/year and city,
     and produces a Markdown document with:
-      - Total CO₂ and NOx
+      - Total COâ‚‚ and NOx
       - Per-zone breakdown
       - Peak emission hour
       - Vision 2030 alignment statement
@@ -5811,7 +5812,7 @@ def generate_sustainability_report(city: str, month: int, year: int) -> str:
 
     log_path = "emissions_log.csv"
     report_lines = [
-        f"# Vision 2030 Sustainability Report — {city}",
+        f"# Vision 2030 Sustainability Report â€” {city}",
         f"**Period:** {year}-{month:02d}",
         f"**Generated:** {datetime.now().isoformat()}",
         "",
@@ -5840,13 +5841,13 @@ def generate_sustainability_report(city: str, month: int, year: int) -> str:
     total_nox = df["nox_g"].sum()
 
     report_lines.append("## Summary")
-    report_lines.append(f"- **Total CO₂:** {total_co2:.2f} kg")
+    report_lines.append(f"- **Total COâ‚‚:** {total_co2:.2f} kg")
     report_lines.append(f"- **Total NOx:** {total_nox:.2f} g")
     report_lines.append(f"- **Snapshots recorded:** {len(df)}")
     report_lines.append("")
 
     # Per-zone breakdown
-    report_lines.append("## Per-Zone Emissions (kg CO₂)")
+    report_lines.append("## Per-Zone Emissions (kg COâ‚‚)")
     zone_summary = df.groupby("zone")["co2_kg"].sum().sort_values(ascending=False)
     for zone, val in zone_summary.items():
         report_lines.append(f"- **{zone}:** {val:.2f} kg")
@@ -5857,7 +5858,7 @@ def generate_sustainability_report(city: str, month: int, year: int) -> str:
     peak_hour = df.groupby("hour")["co2_kg"].sum().idxmax()
     peak_val = df.groupby("hour")["co2_kg"].sum().max()
     report_lines.append("## Peak Emission Period")
-    report_lines.append(f"- Peak hour: **{peak_hour:02d}:00** — {peak_val:.2f} kg CO₂")
+    report_lines.append(f"- Peak hour: **{peak_hour:02d}:00** â€” {peak_val:.2f} kg COâ‚‚")
     report_lines.append("")
 
     # Efficiency rating distribution
@@ -5872,7 +5873,7 @@ def generate_sustainability_report(city: str, month: int, year: int) -> str:
     report_lines.append("## Vision 2030 Alignment")
     report_lines.append(
         "This report supports the Saudi Vision 2030 sustainability pillar by "
-        "quantifying traffic-attributable CO₂ and NOx emissions at the zone level. "
+        "quantifying traffic-attributable COâ‚‚ and NOx emissions at the zone level. "
         "It provides an auditable baseline for tracking progress against the "
         "Net Zero 2060 commitment."
     )
@@ -6045,7 +6046,7 @@ def generate_pdpl_audit_report() -> str:
     ])
 
     for src in data_sources:
-        lines.append(f"**`{src['name']}`** — {src['category']}")
+        lines.append(f"**`{src['name']}`** â€” {src['category']}")
         lines.append(f"- Fields: {src['fields']}")
         lines.append(f"- Retention: {src['retention_days']} days")
         lines.append(f"- Contains PII: {'Yes' if src['pii'] else 'No'}")
@@ -6077,8 +6078,8 @@ def generate_pdpl_audit_report() -> str:
         "PROMPT 110 (`src/federated.py`):",
         "",
         "- **Mechanism:** Gaussian noise added to aggregated model weights",
-        "- **Epsilon (ε):** configured in `src/config.py` (`DP_EPSILON`)",
-        "- **Delta (δ):** configured in `src/config.py` (`DP_DELTA`)",
+        "- **Epsilon (Îµ):** configured in `src/config.py` (`DP_EPSILON`)",
+        "- **Delta (Î´):** configured in `src/config.py` (`DP_DELTA`)",
         "- **Guarantee:** No individual city's data can be reverse-engineered "
         "from shared weights",
         "- **Scope:** Weights are aggregated across cities before noise is added",
@@ -6094,7 +6095,7 @@ def generate_pdpl_audit_report() -> str:
         "- **Logging:** Every access is recorded in `agency_access_log.csv` with "
         "timestamp, agency_id, endpoint, and city",
         "- **No raw data exposure:** Agency endpoints return aggregated and "
-        "standardised formats (DATEX II, SIRI, GTFS-RT) — never raw sensor data",
+        "standardised formats (DATEX II, SIRI, GTFS-RT) â€” never raw sensor data",
         "- **No individual-level data:** Agency endpoints cannot retrieve "
         "individual vehicle or citizen records",
         "",
@@ -6134,14 +6135,14 @@ def generate_pdpl_audit_report() -> str:
         "Intelligence system complies with the Saudi Personal Data Protection "
         "Law (PDPL, 2021) for the following reasons:",
         "",
-        "1. **No PII collected** — all data is aggregated at the zone level",
-        "2. **Retention policies defined** — each log has a documented retention "
+        "1. **No PII collected** â€” all data is aggregated at the zone level",
+        "2. **Retention policies defined** â€” each log has a documented retention "
         "period",
-        "3. **DP measures in place** — federated learning uses differential "
+        "3. **DP measures in place** â€” federated learning uses differential "
         "privacy",
-        "4. **Agency access logged** — every inter-agency access is recorded",
-        "5. **Data subject rights honoured** — opt-out mechanisms available",
-        "6. **Security hardening** — authentication, rate limiting, and audit "
+        "4. **Agency access logged** â€” every inter-agency access is recorded",
+        "5. **Data subject rights honoured** â€” opt-out mechanisms available",
+        "6. **Security hardening** â€” authentication, rate limiting, and audit "
         "trails in place",
         "",
         "**Data Protection Officer contact:** See `SECURITY.md` in the "
@@ -6408,7 +6409,7 @@ def calculate_v2030_kpi_status(city: str = "Riyadh") -> Dict:
 
 def explain_prediction_arabic(model, X_row: pd.DataFrame, feature_names: list) -> Dict:
     """
-    PROMPT 163 — SHAP explanation with Arabic feature labels.
+    PROMPT 163 â€” SHAP explanation with Arabic feature labels.
 
     Same return shape as explain_prediction() with one addition:
     each factor dict gains a 'label_ar' field. If a feature is missing
@@ -6450,7 +6451,7 @@ def plan_journey(
     departure_time: Optional[datetime] = None,
 ) -> Dict:
     """
-    PROMPT 164 — Inter-modal journey planner.
+    PROMPT 164 â€” Inter-modal journey planner.
 
     Computes available modes between origin and destination zones. Each
     leg carries an estimated duration and a `precision` flag:
@@ -6662,7 +6663,7 @@ def plan_journey(
 
 def set_calibrated_toll_elasticity(elasticity_by_zone: Dict[str, float]) -> None:
     """
-    PROMPT 165 — Store calibrated toll elasticities for use by
+    PROMPT 165 â€” Store calibrated toll elasticities for use by
     recommend_toll_rate(). Called after calibrate_toll_elasticity()
     produces results, or by an operator-triggered calibration workflow.
 
@@ -6675,7 +6676,7 @@ def set_calibrated_toll_elasticity(elasticity_by_zone: Dict[str, float]) -> None
 
 def calibrate_toll_elasticity(historical_df: pd.DataFrame) -> Dict:
     """
-    PROMPT 165 — Estimate toll price elasticity of demand per zone.
+    PROMPT 165 â€” Estimate toll price elasticity of demand per zone.
 
     Uses log-log regression of vehicle_count (quantity) against a proxy
     price derived from congestion_score via calculate_dynamic_toll().
@@ -6692,7 +6693,7 @@ def calibrate_toll_elasticity(historical_df: pd.DataFrame) -> Dict:
         2. CIRCULARITY
        The proxy price is a function of congestion, which is a function
        of vehicle_count. Empirically, this produces a POSITIVE regression
-       slope — the price and demand rise together, contrary to the true
+       slope â€” the price and demand rise together, contrary to the true
        causal relationship. The implementation detects this and falls back
        to TOLL_ELASTICITY_DEFAULT rather than reporting a zero or positive
        elasticity. In practice, calibration succeeds only on data where
@@ -6774,7 +6775,7 @@ def calibrate_toll_elasticity(historical_df: pd.DataFrame) -> Dict:
             # positively correlated with demand (the artifact described in
             # the docstring). A slope very close to zero means the
             # regression found no signal. Both cases mean: do not report
-            # this zone's result — the default elasticity is more honest.
+            # this zone's result â€” the default elasticity is more honest.
             if raw_slope >= 0.0 or abs(raw_slope) < 0.01:
                 continue
 
@@ -6796,7 +6797,7 @@ def calculate_heat_stress_index(
     wind_speed_kmh: float = 0.0,
 ) -> Dict:
     """
-    — Estimate Wet Bulb Globe Temperature (WBGT) for
+    â€” Estimate Wet Bulb Globe Temperature (WBGT) for
     pedestrian and outdoor worker heat stress.
 
     Method
@@ -6805,7 +6806,7 @@ def calculate_heat_stress_index(
     where Tw is computed via Stull's (2011) wet-bulb formula from
     dry-bulb temperature and relative humidity.
 
-    LIMITATIONS — read before using the number
+    LIMITATIONS â€” read before using the number
     ------------------------------------------
     1. NO SOLAR RADIATION TERM. The full outdoor WBGT includes a
        globe-temperature component that captures direct sun load.
@@ -6830,7 +6831,7 @@ def calculate_heat_stress_index(
     temp_c : float
         Air temperature in Celsius.
     humidity_pct : float
-        Relative humidity in percent (5–99% valid range for Stull).
+        Relative humidity in percent (5â€“99% valid range for Stull).
     wind_speed_kmh : float
         Wind speed in km/h (default 0).
 
@@ -6874,7 +6875,7 @@ def calculate_heat_stress_index(
         action = "Limit prolonged outdoor exertion. Take breaks in shade."
     elif wbgt < WBGT_EXTREME_THRESHOLD_C:
         risk = "High"
-        action = "Avoid outdoor work 11:00–15:00. Increase hydration."
+        action = "Avoid outdoor work 11:00â€“15:00. Increase hydration."
     else:
         risk = "Extreme"
         action = "Stop outdoor work. Postpone non-essential outdoor activity."
@@ -6889,8 +6890,8 @@ def calculate_heat_stress_index(
         "recommended_action": action,
         "method": "indoor_wbgt_approximation",
         "limitations": [
-            "No solar radiation term — under-estimates direct-sun exposure",
-            "No globe temperature measurement — 0.7/0.3 split is standard formula",
+            "No solar radiation term â€” under-estimates direct-sun exposure",
+            "No globe temperature measurement â€” 0.7/0.3 split is standard formula",
             "Wind applied as heuristic cooling adjustment, not WBGT physics",
         ],
     }
