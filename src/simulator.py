@@ -1,3 +1,4 @@
+﻿from __future__ import annotations
 """What-If Scenario Simulator for traffic impact analysis."""
 
 
@@ -53,10 +54,10 @@ def apply_scenario(df: pd.DataFrame, scenario: dict) -> pd.DataFrame:
     """Apply a what-if scenario to a traffic DataFrame without mutating input.
 
     Scenario keys:
-      - zone_closures:    List[str]          → vehicle_count = 0
-      - speed_reductions: Dict[str, float]   → zone → factor (e.g. 0.5 = halve speed)
-      - demand_shifts:    Dict[str, float]   → zone → multiplier
-      - event_override:   Optional[str]      → weather override for all rows
+      - zone_closures:    List[str]          â†’ vehicle_count = 0
+      - speed_reductions: Dict[str, float]   â†’ zone â†’ factor (e.g. 0.5 = halve speed)
+      - demand_shifts:    Dict[str, float]   â†’ zone â†’ multiplier
+      - event_override:   Optional[str]      â†’ weather override for all rows
     """
     result = df.copy(deep=True)
 
@@ -199,9 +200,9 @@ def replay_incident(incident_id: int, speed_multiplier: float = 1.0) -> Dict[str
     Parameters
     ----------
     incident_id : int
-        0‑based row index in incidents_log.csv (after header).
+        0â€‘based row index in incidents_log.csv (after header).
     speed_multiplier : float
-        Playback speed multiplier (client‑side, returned for reference).
+        Playback speed multiplier (clientâ€‘side, returned for reference).
 
     Returns
     -------
@@ -221,7 +222,7 @@ def replay_incident(incident_id: int, speed_multiplier: float = 1.0) -> Dict[str
     """
     # 1. Read incidents log
     if not os.path.exists(INCIDENTS_LOG_PATH):
-        raise ValueError("incidents_log.csv not found – no incidents to replay.")
+        raise ValueError("incidents_log.csv not found â€“ no incidents to replay.")
 
     inc_df = pd.read_csv(INCIDENTS_LOG_PATH)
     if incident_id < 0 or incident_id >= len(inc_df):
@@ -237,7 +238,7 @@ def replay_incident(incident_id: int, speed_multiplier: float = 1.0) -> Dict[str
 
     # 2. Load predictions log
     if not os.path.exists(PREDICTIONS_LOG_PATH):
-        raise ValueError("predictions_log.csv not found – cannot reconstruct zone states.")
+        raise ValueError("predictions_log.csv not found â€“ cannot reconstruct zone states.")
 
     pred_df = pd.read_csv(PREDICTIONS_LOG_PATH)
     # Ensure timestamp column is datetime
@@ -266,7 +267,7 @@ def replay_incident(incident_id: int, speed_multiplier: float = 1.0) -> Dict[str
 
     # 4. Build frames
     frames = []
-    # We need vehicle_count and avg_speed – get from app.state.city_dfs if available
+    # We need vehicle_count and avg_speed â€“ get from app.state.city_dfs if available
     city_df = None
     try:
         # Avoid circular import by importing app inside function
