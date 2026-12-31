@@ -1,3 +1,4 @@
+﻿from __future__ import annotations
 """
 Operator Training Mode .
 
@@ -5,7 +6,7 @@ When TRAINING_MODE is active, write-side log functions redirect their
 output to *_training.csv sibling files instead of the production logs,
 so training exercises never pollute predictions_log.csv, alerts_log.csv,
 incidents_log.csv, etc. Read-side behaviour (predictions themselves,
-forecasts) is unaffected — only the audit-trail writes are redirected.
+forecasts) is unaffected â€” only the audit-trail writes are redirected.
 
 Toggling is done via set_training_mode(); log-writing functions check
 is_training_mode() at call time by importing src.config as a module
