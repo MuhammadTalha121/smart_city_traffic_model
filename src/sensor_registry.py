@@ -1,4 +1,5 @@
-"""IoT Sensor Schema Registry – validates and registers sensor data sources."""
+﻿from __future__ import annotations
+"""IoT Sensor Schema Registry â€“ validates and registers sensor data sources."""
 
 import json
 import os
@@ -60,7 +61,7 @@ def validate_sensor_payload(payload: dict) -> dict:
     known_fields = set(schema["required_fields"]) | set(schema["optional_fields"])
     for field in payload.keys():
         if field not in known_fields:
-            warnings.append(f"Unknown field '{field}' – will be ignored")
+            warnings.append(f"Unknown field '{field}' â€“ will be ignored")
 
     # Validate timestamp format (ISO8601)
     if "timestamp" in payload:
