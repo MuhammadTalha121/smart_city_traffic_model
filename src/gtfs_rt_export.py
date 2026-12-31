@@ -1,3 +1,4 @@
+﻿from __future__ import annotations
 """
 GTFS-RT shaped export (PROMPT 100).
 
@@ -25,13 +26,13 @@ arrival{delay, uncertainty}}, timestamp.
 
 Data sources:
   - VehiclePosition: app.state.last_drt_allocation (PROMPT 059 DRT
-    trips). Same known limitation as src/siri_export.py — DRT has no
+    trips). Same known limitation as src/siri_export.py â€” DRT has no
     persistent fleet-position state, so this reflects the most recent
     allocation, not live GPS. If no allocation has run yet, the
     vehicle list is empty rather than synthesized.
   - TripUpdate: forecast_congestion() per zone (src/model.py),
     +1h horizon. "Delay" is a derived proxy from predicted congestion
-    level, not a measured schedule deviation — clearly labeled as such
+    level, not a measured schedule deviation â€” clearly labeled as such
     in the gapNote, since GTFS-RT delay semantics assume a real
     schedule to deviate from, which this system does not have.
 """
@@ -44,7 +45,7 @@ from src.config import ZONE_CENTROIDS, ZONE_DISTANCES_KM
 GTFS_RT_VERSION = "2.0"
 
 # Congestion level -> synthetic schedule delay proxy, in seconds.
-# Not a measured delay (no real schedule exists) — a deliberate stand-in
+# Not a measured delay (no real schedule exists) â€” a deliberate stand-in
 # so downstream GTFS-RT consumers (e.g. Google Maps ingestion testing)
 # see directionally correct behavior: worse congestion -> larger delay.
 _CONGESTION_DELAY_SECONDS = {
