@@ -1,3 +1,4 @@
+﻿from __future__ import annotations
 import os
 import io
 import base64
@@ -175,7 +176,7 @@ def generate_weekly_report(city: str = 'Riyadh',
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Traffic Intelligence Weekly Report — {city}</title>
+<title>Traffic Intelligence Weekly Report â€” {city}</title>
 <style>
   body {{ font-family: 'Segoe UI', Arial, sans-serif; background: #FDFEFE; color: #2C3E50; margin: 0; padding: 0; }}
   .header {{ background: #1B4F72; color: white; padding: 2rem 3rem; }}
@@ -202,8 +203,8 @@ def generate_weekly_report(city: str = 'Riyadh',
 <body>
 
 <div class="header">
-  <h1>🚦 Smart City Traffic Intelligence — Weekly Report</h1>
-  <p>{city} &nbsp;·&nbsp; Period: past 7 days &nbsp;·&nbsp; Generated: {generated_at}</p>
+  <h1>ðŸš¦ Smart City Traffic Intelligence â€” Weekly Report</h1>
+  <p>{city} &nbsp;Â·&nbsp; Period: past 7 days &nbsp;Â·&nbsp; Generated: {generated_at}</p>
 </div>
 
 <div class="section">
@@ -233,7 +234,7 @@ def generate_weekly_report(city: str = 'Riyadh',
 <div class="section">
   <h2>Emissions Summary</h2>
   <div class="kpi-row">
-    <div class="kpi-card"><div class="val">{total_co2}</div><div class="lbl">Total CO₂ (tonnes)</div></div>
+    <div class="kpi-card"><div class="val">{total_co2}</div><div class="lbl">Total COâ‚‚ (tonnes)</div></div>
     <div class="kpi-card"><div class="val">{worst_zone}</div><div class="lbl">Highest Emission Zone</div></div>
   </div>
 </div>
@@ -250,7 +251,7 @@ def generate_weekly_report(city: str = 'Riyadh',
 
 <div class="section">
   <h2>Saudi Green Initiative Compliance</h2>
-  <p>Weekly CO₂ output: <strong>{total_co2} tonnes</strong> &nbsp; Threshold: {co2_threshold} tonnes &nbsp;
+  <p>Weekly COâ‚‚ output: <strong>{total_co2} tonnes</strong> &nbsp; Threshold: {co2_threshold} tonnes &nbsp;
   <span class="badge">{compliance_status}</span></p>
   <p style="font-size:0.85rem;color:#717D7E;">
     Emissions calculated from congestion level and vehicle count per prediction.
@@ -259,7 +260,7 @@ def generate_weekly_report(city: str = 'Riyadh',
 </div>
 
 <div class="footer">
-  Smart City Traffic Intelligence System &nbsp;·&nbsp; Vision 2030 Proof of Concept &nbsp;·&nbsp;
+  Smart City Traffic Intelligence System &nbsp;Â·&nbsp; Vision 2030 Proof of Concept &nbsp;Â·&nbsp;
   Report generated automatically every Monday at 06:00
 </div>
 
@@ -291,7 +292,7 @@ def generate_weekly_report_pdf(city: str = 'Riyadh',
 
     Pulls the same sources as generate_weekly_report() (predictions_log.csv,
     pipeline_log.csv, usage_log.csv) and renders a council-ready PDF instead
-    of HTML. No SMTP, no cloud dependency — written to local disk only.
+    of HTML. No SMTP, no cloud dependency â€” written to local disk only.
     """
     import os
     from reportlab.lib.pagesizes import letter
@@ -343,8 +344,8 @@ def generate_weekly_report_pdf(city: str = 'Riyadh',
     styles = getSampleStyleSheet()
     story = []
 
-    story.append(Paragraph(f"Smart City Traffic Intelligence — Weekly Report", styles['Title']))
-    story.append(Paragraph(f"{city} · Past {days} days", styles['Normal']))
+    story.append(Paragraph(f"Smart City Traffic Intelligence â€” Weekly Report", styles['Title']))
+    story.append(Paragraph(f"{city} Â· Past {days} days", styles['Normal']))
     story.append(Spacer(1, 16))
 
     story.append(Paragraph("Executive Summary", styles['Heading2']))
@@ -483,7 +484,7 @@ def generate_api_doc_package(output_dir: str, base_path: Optional[str] = None) -
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Government API Documentation – Smart City Traffic Intelligence</title>
+    <title>Government API Documentation â€“ Smart City Traffic Intelligence</title>
     <style>
         body {{
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -584,14 +585,14 @@ def generate_api_doc_package(output_dir: str, base_path: Optional[str] = None) -
         <h1>Smart City Traffic Intelligence</h1>
         <p class="version">Version {version}</p>
         <p class="date">Generated: {datetime.now().strftime("%d %B %Y at %H:%M")}</p>
-        <div class="classification">Proof of Concept — Vision 2030 Smart City Infrastructure</div>
+        <div class="classification">Proof of Concept â€” Vision 2030 Smart City Infrastructure</div>
     </div>
 
     <!-- Section 1: Executive Summary (explicit) -->
     <div class="section">
         <h2>1. Executive Summary</h2>
-        <p>The Smart City Traffic Intelligence System is a proof‑of‑concept platform designed to demonstrate how AI‑driven analytics can improve urban mobility, safety, and sustainability in Saudi Arabian cities, with a specific focus on Riyadh, Jeddah, Makkah, and NEOM. It ingests synthetic traffic data (simulating real‑world patterns calibrated to Saudi behavioral norms), applies machine learning to predict congestion, detect anomalies, and recommend interventions, and exposes a REST API for integration with command‑and‑control dashboards, mobile applications, and third‑party logistics systems.</p>
-        <p>This documentation package provides a complete technical reference for government IT departments, procurement officers, and technical reviewers. It covers every endpoint, authentication requirements, service‑level agreements, data privacy practices, model versioning, and integration patterns. <strong>Important:</strong> The system is currently a <strong>proof of concept</strong>; it does not yet integrate with live sensor networks or real‑time city infrastructure. All training data is synthetic, and the model is intended for evaluation and demonstration purposes.</p>
+        <p>The Smart City Traffic Intelligence System is a proofâ€‘ofâ€‘concept platform designed to demonstrate how AIâ€‘driven analytics can improve urban mobility, safety, and sustainability in Saudi Arabian cities, with a specific focus on Riyadh, Jeddah, Makkah, and NEOM. It ingests synthetic traffic data (simulating realâ€‘world patterns calibrated to Saudi behavioral norms), applies machine learning to predict congestion, detect anomalies, and recommend interventions, and exposes a REST API for integration with commandâ€‘andâ€‘control dashboards, mobile applications, and thirdâ€‘party logistics systems.</p>
+        <p>This documentation package provides a complete technical reference for government IT departments, procurement officers, and technical reviewers. It covers every endpoint, authentication requirements, serviceâ€‘level agreements, data privacy practices, model versioning, and integration patterns. <strong>Important:</strong> The system is currently a <strong>proof of concept</strong>; it does not yet integrate with live sensor networks or realâ€‘time city infrastructure. All training data is synthetic, and the model is intended for evaluation and demonstration purposes.</p>
     </div>
 
     <!-- Section 2: Endpoint Reference -->
@@ -629,10 +630,10 @@ def generate_api_doc_package(output_dir: str, base_path: Optional[str] = None) -
         <h2>7. Integration Guide</h2>
         <h3>Common Integration Patterns</h3>
         <ul>
-            <li><strong>REST API:</strong> The primary interface – use API keys, JSON payloads, and rate‑limited endpoints for real‑time predictions, forecasts, and alerts.</li>
-            <li><strong>WebSocket:</strong> For live streaming of real‑time alerts (e.g., anomaly detection, emergency routes).</li>
+            <li><strong>REST API:</strong> The primary interface â€“ use API keys, JSON payloads, and rateâ€‘limited endpoints for realâ€‘time predictions, forecasts, and alerts.</li>
+            <li><strong>WebSocket:</strong> For live streaming of realâ€‘time alerts (e.g., anomaly detection, emergency routes).</li>
             <li><strong>Data Adapters:</strong> Plug in your own live data sources (weather, OSM, IoT) via the adapter pattern.</li>
-            <li><strong>Embedded Dashboard:</strong> The system serves a self‑contained HTML dashboard at <code>/dashboard</code> that can be embedded in existing portals.</li>
+            <li><strong>Embedded Dashboard:</strong> The system serves a selfâ€‘contained HTML dashboard at <code>/dashboard</code> that can be embedded in existing portals.</li>
         </ul>
         <hr>
         <h3>Full Integration Documentation</h3>
@@ -643,13 +644,13 @@ def generate_api_doc_package(output_dir: str, base_path: Optional[str] = None) -
     <div class="section">
         <h2>8. Limitations and Scope</h2>
         <ul>
-            <li><strong>Synthetic Data:</strong> All training and evaluation data is synthetically generated using statistical models calibrated to Saudi mobility patterns. The system has <em>not</em> been validated against real‑world sensor data from Riyadh or any other city.</li>
-            <li><strong>IoT Validation:</strong> The platform does not currently ingest live IoT feeds (e.g., loop detectors, cameras, GPS) – it relies on mock or simulated data adapters.</li>
-            <li><strong>PDPL Scope:</strong> As a POC, the system does not store or process personally identifiable information (PII). The privacy note in Section 5 reflects this limited scope; full PDPL compliance would require additional data‑handling measures not yet implemented.</li>
+            <li><strong>Synthetic Data:</strong> All training and evaluation data is synthetically generated using statistical models calibrated to Saudi mobility patterns. The system has <em>not</em> been validated against realâ€‘world sensor data from Riyadh or any other city.</li>
+            <li><strong>IoT Validation:</strong> The platform does not currently ingest live IoT feeds (e.g., loop detectors, cameras, GPS) â€“ it relies on mock or simulated data adapters.</li>
+            <li><strong>PDPL Scope:</strong> As a POC, the system does not store or process personally identifiable information (PII). The privacy note in Section 5 reflects this limited scope; full PDPL compliance would require additional dataâ€‘handling measures not yet implemented.</li>
             <li><strong>DATEX II:</strong> The system provides partial support for the DATEX II data exchange standard (only a subset of fields are mapped). Full compliance is planned for a future production version.</li>
-            <li><strong>Production Readiness:</strong> This is a demonstration platform. It is not yet hardened for high‑availability, disaster recovery, or large‑scale concurrent user loads.</li>
+            <li><strong>Production Readiness:</strong> This is a demonstration platform. It is not yet hardened for highâ€‘availability, disaster recovery, or largeâ€‘scale concurrent user loads.</li>
         </ul>
-        <p>These limitations are documented to ensure transparent evaluation. All prospective users and reviewers are encouraged to treat this as a prototype that illustrates the <em>potential</em> of AI‑enhanced traffic management rather than a ready‑to‑deploy operational system.</p>
+        <p>These limitations are documented to ensure transparent evaluation. All prospective users and reviewers are encouraged to treat this as a prototype that illustrates the <em>potential</em> of AIâ€‘enhanced traffic management rather than a readyâ€‘toâ€‘deploy operational system.</p>
     </div>
 
     <div class="footer">
