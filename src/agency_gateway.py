@@ -1,8 +1,9 @@
+﻿from __future__ import annotations
 """
-Agency Data Sharing Gateway — validation, audit logging, token scoping (PROMPT 131).
+Agency Data Sharing Gateway â€” validation, audit logging, token scoping (PROMPT 131).
 
 Handles AGENCY-role token checks and writes every request to agency_access_log.csv.
-No data processing lives here — gateway delegates to existing export functions.
+No data processing lives here â€” gateway delegates to existing export functions.
 """
 
 import csv
@@ -43,7 +44,7 @@ def log_agency_access(token: str, agency_endpoint: str, city: str) -> None:
     """
     Append one row to agency_access_log.csv.
 
-    Logs only the first 8 chars of the token — never the full key.
+    Logs only the first 8 chars of the token â€” never the full key.
     Fields: timestamp, token_prefix, endpoint, city.
     """
     token_prefix = token[:8] if token else "unknown"
