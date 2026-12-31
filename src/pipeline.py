@@ -1,3 +1,4 @@
+﻿from __future__ import annotations
 from typing import Dict
 import os
 import joblib
@@ -30,7 +31,7 @@ def read_predictions_log(log_path: str = "predictions_log.csv", **read_csv_kwarg
     """
     Defensive read of predictions_log.csv. Falls back to the python
     engine with on_bad_lines='skip' if the file has rows from before a
-    schema migration (see log_prediction()) — old malformed rows are
+    schema migration (see log_prediction()) â€” old malformed rows are
     dropped rather than crashing every caller. New writes can't drift
     again after the log_prediction() fix; this only covers files that
     already drifted on disk before that fix existed.
@@ -52,7 +53,7 @@ def compute_drift_score(log_path: str = LOG_PATH) -> float:
     Baseline: predict the mean congestion_score for every row.
     Drift ratio: 1.0 = no drift, 1.3+ = retrain threshold reached.
 
-    Returns 1.0 if the log has fewer than 10 rows — not enough data.
+    Returns 1.0 if the log has fewer than 10 rows â€” not enough data.
     """
     if not os.path.exists(log_path):
         return 1.0
@@ -152,7 +153,7 @@ def retrain_model(city: str = "Riyadh", run_hpo: bool = False, apply_calibration
 
     # Save model with metadata
     joblib.dump({"model": model, "r2": new_r2, "timestamp": timestamp, "hpo_used": run_hpo}, MODEL_STAGING_PATH)
-    print(f"[Pipeline] Model saved to Staging {MODEL_STAGING_PATH} — R²: {new_r2}")
+    print(f"[Pipeline] Model saved to Staging {MODEL_STAGING_PATH} â€” RÂ²: {new_r2}")
 
     return {
         "retrained"  : True,
@@ -202,7 +203,7 @@ def evaluate_staged_model(city: str = "Riyadh") -> dict:
         return {
             "staged_mae": staged_mae, "live_mae": None, "regression": False,
             "recommendation": "promote",
-            "reason": "No live model exists yet — first training is auto-promoted.",
+            "reason": "No live model exists yet â€” first training is auto-promoted.",
         }
 
     live_bundle = joblib.load(MODEL_PATH)
@@ -229,7 +230,7 @@ def promote_staged_model(city: str, drift_score: float, evaluation: dict) -> dic
     """
     Copy the staged model into the live model slot and append a row to
     MODEL_CHANGELOG.md. Caller must already hold a 'promote' recommendation
-    from evaluate_staged_model() — promotion and evaluation are kept as two
+    from evaluate_staged_model() â€” promotion and evaluation are kept as two
     separate, individually auditable steps.
     """
     if evaluation.get("recommendation") != "promote":
@@ -279,7 +280,7 @@ def _append_calibration_to_changelog(timestamp: str, city: str, calibration_scor
             f.write("# Model Changelog\n\n")
             f.write("| Timestamp | City | Drift Score | Staged MAE | Live MAE | Decision | Decision Maker |\n")
             f.write("|---|---|---|---|---|---|---|\n")
-        f.write(f"| {timestamp} | {city} | — | — | — | calibration_applied (score={calibration_score:.4f}) | automatic |\n")
+        f.write(f"| {timestamp} | {city} | â€” | â€” | â€” | calibration_applied (score={calibration_score:.4f}) | automatic |\n")
 
 
 
@@ -352,7 +353,7 @@ def run_pipeline(city: str = "Riyadh") -> dict:
                 decision="rejected", decision_maker="automatic",
             )
     else:
-        print(f"[Pipeline] Drift score {drift_score} — model stable. No retrain needed.")
+        print(f"[Pipeline] Drift score {drift_score} â€” model stable. No retrain needed.")
 
     outcome = {
         "timestamp"            : timestamp,
@@ -372,7 +373,7 @@ def run_pipeline(city: str = "Riyadh") -> dict:
 
 
 def _load_saved_r2() -> float:
-    """Load R² from the saved model file. Returns 0.0 if no model exists."""
+    """Load RÂ² from the saved model file. Returns 0.0 if no model exists."""
     if not os.path.exists(MODEL_PATH):
         return 0.0
     try:
@@ -563,7 +564,7 @@ def deliver_webhook_alert(alerts: list, webhook_url: str) -> bool:
     try:
         response = req.post(webhook_url, json=payload, timeout=10)
         response.raise_for_status()
-        print(f"[Alert] Webhook delivered — {len(alerts)} alert(s) sent.")
+        print(f"[Alert] Webhook delivered â€” {len(alerts)} alert(s) sent.")
         return True
     except Exception as e:
         print(f"[Alert] Webhook delivery failed: {e}")
@@ -806,7 +807,7 @@ def compute_sla_metrics(days: int = 30) -> dict:
 def check_sla_breach_alerts(days: int = 1) -> list:
     """
     Compare current SLA metrics against SLA_TARGETS. SLA is system-level,
-    not per-zone, so each alert uses zone='system', city='all' — verified
+    not per-zone, so each alert uses zone='system', city='all' â€” verified
     safe against deliver_webhook_alert()/log_alert(), both of which treat
     zone/city as opaque strings.
     """
@@ -881,7 +882,7 @@ def compute_sla_trend(window_days: int = 7) -> dict:
             'dates': dates, 'uptime_pcts': uptime_pcts,
             'avg_response_ms_per_day': avg_rts,
             'trend': 'stable', 'trend_delta_pct': 0.0,
-            'note': f'Only {len(dates)} day(s) of data — need >= 6 for a meaningful trend.',
+            'note': f'Only {len(dates)} day(s) of data â€” need >= 6 for a meaningful trend.',
         }
 
     half = len(uptime_pcts) // 2
@@ -899,7 +900,7 @@ def compute_sla_trend(window_days: int = 7) -> dict:
 
 
 
-# ──— Key registry persistence ─────────────────────────
+# â”€â”€â€” Key registry persistence â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 import json as _json
 import uuid as _uuid
 
@@ -973,7 +974,7 @@ def revoke_key_from_registry(key_prefix: str,
 
 
 def list_registry_keys(registry_path: str = KEY_REGISTRY_PATH) -> list:
-    """Return all keys with only the first 8 chars visible — never the full key."""
+    """Return all keys with only the first 8 chars visible â€” never the full key."""
     keys = load_key_registry(registry_path)
     return [
         {
