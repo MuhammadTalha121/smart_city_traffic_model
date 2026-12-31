@@ -1,3 +1,4 @@
+﻿from __future__ import annotations
 from typing import Dict, List, Optional
 
 
@@ -136,7 +137,7 @@ HAJJ_OUTBOUND: Dict[int, float] = {
     0: 0.8, 6: 2.5, 9: 2.2, 12: 2.0, 15: 1.8, 18: 1.5, 21: 0.9
 }
 
-# Zones along pilgrimage routes — receive an additional 1.8x multiplier.
+# Zones along pilgrimage routes â€” receive an additional 1.8x multiplier.
 HAJJ_ROUTE_ZONES: List[str] = ['Zone_1', 'Zone_3']
 
 
@@ -170,7 +171,7 @@ OFF_PEAK_WINDOWS: Dict[str, Dict[str, str]] = {
 
 
 # ---------------------------------------------------------------------------
-#  — Emergency Vehicle Response Time
+#  â€” Emergency Vehicle Response Time
 # ---------------------------------------------------------------------------
 
 EMERGENCY_STATIONS: Dict[str, Dict] = {
@@ -234,7 +235,7 @@ FREIGHT_RESTRICTED_HOURS: Dict[str, Dict[str, list]] = {
 
 
 # ---------------------------------------------------------------------------
-# — Operator Alert Thresholds
+# â€” Operator Alert Thresholds
 # ---------------------------------------------------------------------------
 
 ALERT_THRESHOLDS: Dict[str, float] = {
@@ -263,12 +264,12 @@ SLA_TREND_WINDOW_DAYS: int = 7
 
 
 
-INCIDENT_SPEED_DROP_THRESHOLD: float = 0.40   # 40% sudden speed drop → suspect incident
-INCIDENT_VOLUME_DROP_THRESHOLD: float = 0.30   # 30% volume drop with speed drop → blocked lane
+INCIDENT_SPEED_DROP_THRESHOLD: float = 0.40   # 40% sudden speed drop â†’ suspect incident
+INCIDENT_VOLUME_DROP_THRESHOLD: float = 0.30   # 30% volume drop with speed drop â†’ blocked lane
 INCIDENT_PERSISTENCE_MINUTES: int    = 10      # must persist N minutes to confirm
 INCIDENT_SEVERITY_LEVELS: Dict[str, float] = {
-    "Minor":    0.20,   # speed drop 20–40%
-    "Moderate": 0.40,   # speed drop 40–60%
+    "Minor":    0.20,   # speed drop 20â€“40%
+    "Moderate": 0.40,   # speed drop 40â€“60%
     "Major":    0.60,   # speed drop > 60%
     "Critical": 0.80,   # near-zero speed + volume collapse
 }
@@ -303,7 +304,7 @@ MULTIMODAL_LEVEL_THRESHOLDS: Dict[str, float] = {
     'Good'    : 0.70,
     'Adequate': 0.50,
     'Stressed': 0.30,
-    # below Stressed → Crisis
+    # below Stressed â†’ Crisis
 }
 
 
@@ -349,7 +350,7 @@ SCENARIO_SPEED_CLIP_MAX         = 120.0
 
 
 
-# ──  V2X SPaT message broadcaster ──────────────────────
+# â”€â”€  V2X SPaT message broadcaster â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 SPAT_BROADCAST_LOG_PATH: str = "spat_broadcast_log.csv"
 SPAT_DEFAULT_CYCLE_SECONDS: int = 90
@@ -389,7 +390,7 @@ TOLL_CIRCUIT_BREAKER_REDUCTION: float = 0.50
 
 
 
-# ── Event-driven toll advisory ─────────────────────────
+# â”€â”€ Event-driven toll advisory â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 TOLL_EVENT_MULTIPLIER: float = 1.4
 TOLL_OFF_PEAK_DISCOUNT: float = 0.6
@@ -419,7 +420,7 @@ VSL_HIGHWAY_ZONES: List[str]         = ['Zone_1', 'Zone_2']
 
 
 
-# ── Sensor Intrusion Detection System ──────────────────────────
+# â”€â”€ Sensor Intrusion Detection System â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 IDS_MAX_SPEED_KMPH             = 180.0
 IDS_MAX_VEHICLE_COUNT          = 500
 IDS_NEIGHBORHOOD_VARIANCE_STD  = 3.5
@@ -428,14 +429,14 @@ IDS_STRIKE_LIMIT               = 3
 
 
 
-# ── Cyber-Physical Security Hardening ─────────────────
+# â”€â”€ Cyber-Physical Security Hardening â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 ACTUATION_ML_DEVIATION_THRESHOLD_PCT: float = 20.0
 SECURITY_AUDIT_LOG_PATH: str = "security_audit_log.csv"
 
 
 
 
-#──  Noise Pollution Estimation ─────────────────────────────────
+#â”€â”€  Noise Pollution Estimation â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 NOISE_BASE_DB                   = 40.0
 NOISE_VEHICLE_COEFFICIENT       = 0.15
 NOISE_SPEED_COEFFICIENT         = 0.08
@@ -449,7 +450,7 @@ NOISE_THRESHOLDS = {
 
 
 # ---------------------------------------------------------------------------
-# Tidal flow constants — 
+# Tidal flow constants â€” 
 # ---------------------------------------------------------------------------
 
 TIDAL_ASYMMETRY_THRESHOLD: float = 2.5
@@ -462,7 +463,7 @@ EVENING_OUTBOUND_HOURS: List[int] = [16, 17, 18, 19]
 
 
 
-# == – Green Wave Corridor Planner =====
+# == â€“ Green Wave Corridor Planner =====
 EMERGENCY_SPEED_KMPH = {
     'Low': 80,
     'Moderate': 60,
@@ -479,7 +480,7 @@ MAX_GREEN_EXTENSION_S = 45
 
 
 
-# ===== – Pedestrian Safety Index Extension =====
+# ===== â€“ Pedestrian Safety Index Extension =====
 PEDESTRIAN_BASE_WALK_TIME_S   = 12
 PEDESTRIAN_MAX_WALK_TIME_S    = 35
 PEDESTRIAN_CLEARANCE_MIN_S    = 7
@@ -487,7 +488,7 @@ PEDESTRIAN_CROWD_MULTIPLIER   = 1.5
 
 
 
-# ===== – Extreme Heat Infrastructure Risk Assessment =====
+# ===== â€“ Extreme Heat Infrastructure Risk Assessment =====
 SURFACE_TEMP_OFFSET_CELSIUS    = 12.0
 ASPHALT_CRITICAL_TEMP_CELSIUS  = 55.0
 HEAT_RISK_THRESHOLDS = {
@@ -498,7 +499,7 @@ HEAT_RISK_THRESHOLDS = {
 }
 
 
-# ─ Pedestrian Heat Stress (WBGT) ─────────────────────
+# â”€ Pedestrian Heat Stress (WBGT) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 WBGT_MODERATE_THRESHOLD_C: float   = 28.0
 WBGT_HIGH_THRESHOLD_C: float       = 32.0
 WBGT_EXTREME_THRESHOLD_C: float    = 35.0
@@ -508,7 +509,7 @@ HEAT_STRESS_ASSUMED_HUMIDITY_PCT: float = 30.0
 
 
 
-# ===== – Mass Event Egress Optimizer =====
+# ===== â€“ Mass Event Egress Optimizer =====
 MASS_EVENT_VENUES = {
     'Boulevard_World':   {'capacity_vehicles': 7000, 'congestion_factor': 1.9},
     'Boulevard_Riyadh':  {'capacity_vehicles': 5000, 'congestion_factor': 1.7},
@@ -518,7 +519,7 @@ EGRESS_STAGED_WINDOWS_MINS = [10, 15, 20, 30, 40, 60]
 EGRESS_HIGHWAY_CAPACITY_PER_MIN = 150   # vehicles per minute at normal load
 
 
-# =====– Variable Message Sign Content Generator =====
+# =====â€“ Variable Message Sign Content Generator =====
 VMS_LINE_MAX_CHARS   = 24
 VMS_MAX_LINES        = 3
 VMS_UPDATE_INTERVAL_S = 300
@@ -541,7 +542,7 @@ VMS_REQUIRED_ACTION_VERBS: List[str] = [
 
 
 
-# =====– Role-Based Access Control =====
+# =====â€“ Role-Based Access Control =====
 USER_ROLES = {
     'READ_ONLY': ['predict', 'anomalies', 'forecast',
                   'health', 'emissions', 'noise', 'vms'],
@@ -553,10 +554,10 @@ API_KEY_TTL_HOURS = 72
 
 
 
-# === Authentication roles — canonical list ===
+# === Authentication roles â€” canonical list ===
 # NOTE: Early plan docs used
 # 'READ_ONLY' for the read-only tier. Implementation renamed this to
-# 'VIEWER'. READ_ONLY keys created from old docs are rejected —
+# 'VIEWER'. READ_ONLY keys created from old docs are rejected â€”
 # use VIEWER. See auth.py docstring.
 ROLE_DESCRIPTIONS = {
     "ADMIN":    "Full system access. Key management, audit reports, "
@@ -565,7 +566,7 @@ ROLE_DESCRIPTIONS = {
                 "signal actuation, fleet dispatch, incident response.",
     "VIEWER":   "Read-only analytics. Predictions, anomalies, KPI "
                 "charts. No control actions. (Plan docs call this READ_ONLY.)",
-    "AGENCY":   "External agency access. Only /agency/* endpoints — "
+    "AGENCY":   "External agency access. Only /agency/* endpoints â€” "
                 "DATEX II, GTFS-RT, traffic-status, incidents. "
                 "Scoped to allowed_cities per agency credential.",
 }
@@ -578,10 +579,10 @@ VIOLATION_LEDGER_PATH = 'violation_ledger.csv'
 LEDGER_GENESIS_HASH = 'MUNICIPAL_VIOLATIONS_GENESIS'
 HASH_ALGORITHM = 'sha256'
 
-# PROMPT 068 — Ledger Chain Verification and Break-Recovery Procedure.
+# PROMPT 068 â€” Ledger Chain Verification and Break-Recovery Procedure.
 # When True (default, recommended), ViolationLedger.append_violation()
 # re-verifies the existing chain before every write and refuses to append
-# (raises LedgerIntegrityError) if the chain is already broken — see the
+# (raises LedgerIntegrityError) if the chain is already broken â€” see the
 # BREAK-RECOVERY PROCEDURE in src/ledger.py's module docstring for the
 # rationale and the documented denial-of-service tradeoff this implies.
 # Set False only for local debugging of an already-known-broken ledger;
@@ -681,7 +682,7 @@ EVACUATION_SAFE_POINTS = {
 }
 ZONE_ROAD_CAPACITY_VPH = 1800  # vehicles per hour per zone
 
-# ===== — Data Quality / Lineage Fault Detection =====
+# ===== â€” Data Quality / Lineage Fault Detection =====
 DATA_QUALITY_REPEAT_VALUE_THRESHOLD: int    = 3     # same value N consecutive readings = suspect
 DATA_QUALITY_SPEED_FLOOR_KMPH: float        = 5.0   # below this at non-zero volume = sensor fault
 DATA_QUALITY_VOLUME_SPIKE_MULTIPLIER: float = 4.0   # >4x rolling mean = spike flag
@@ -690,14 +691,14 @@ DATA_QUALITY_VOLUME_SPIKE_MULTIPLIER: float = 4.0   # >4x rolling mean = spike f
 # NOTE: distinct from ZONE_ROAD_CAPACITY_VPH (1800, a single flat value used
 # only by calculate_evacuation_routes() for corridor flow during evacuation
 # planning). ROAD_CAPACITY_VPH is per-road-type and used for steady-state
-# HCM v/c-ratio LOS classification — different purpose, not a duplicate.
+# HCM v/c-ratio LOS classification â€” different purpose, not a duplicate.
 HCM_LOS_VC_THRESHOLDS: Dict[str, float] = {
     'A': 0.35,
     'B': 0.54,
     'C': 0.72,
     'D': 0.88,
     'E': 1.00,
-    # > 1.00 → F
+    # > 1.00 â†’ F
 }
 ROAD_CAPACITY_VPH: Dict[str, int] = {
     'highway' : 2200,
@@ -705,7 +706,7 @@ ROAD_CAPACITY_VPH: Dict[str, int] = {
     'local'   : 800,
 }
 
-# HCM practice: never plan to 100% of modelled capacity – apply 85% margin
+# HCM practice: never plan to 100% of modelled capacity â€“ apply 85% margin
 EVACUATION_CAPACITY_MARGIN: float = 0.85
 
 
@@ -734,7 +735,7 @@ CONFIDENCE_WIDTH_THRESHOLDS: Dict[str, float] = {
 # Maximum age, in seconds, before a data source's last fetch is treated
 # as stale. /predict refuses with HTTP 503 rather than serving a
 # prediction built on expired external data once this threshold is
-# exceeded. 'mock' is intentionally None — synthetic/deterministic mock
+# exceeded. 'mock' is intentionally None â€” synthetic/deterministic mock
 # data is generated fresh on every call and has no real-world staleness
 # concept, since there is no external feed that can go down.
 
@@ -818,19 +819,19 @@ MQTT_ENABLED: bool     = bool(_os.getenv('MQTT_BROKER_HOST', ''))
 
 
 INCIDENT_SPEED_DROP_THRESHOLD: float = 0.40
-# 40% sudden speed drop relative to zone baseline → suspect incident
+# 40% sudden speed drop relative to zone baseline â†’ suspect incident
  
 INCIDENT_VOLUME_DROP_THRESHOLD: float = 0.30
-# 30% volume drop coinciding with speed drop → blocked lane (raises confidence)
+# 30% volume drop coinciding with speed drop â†’ blocked lane (raises confidence)
  
 INCIDENT_PERSISTENCE_MINUTES: int = 10
 # Condition must persist at least N minutes before an incident is confirmed.
-# For hourly synthetic data this is enforced structurally (window_rows ≥ 1).
+# For hourly synthetic data this is enforced structurally (window_rows â‰¥ 1).
  
 INCIDENT_SEVERITY_LEVELS: Dict[str, float] = {
-    "Minor":    0.20,   # speed drop 20–40 %
-    "Moderate": 0.40,   # speed drop 40–60 %
-    "Major":    0.60,   # speed drop 60–80 %
+    "Minor":    0.20,   # speed drop 20â€“40 %
+    "Moderate": 0.40,   # speed drop 40â€“60 %
+    "Major":    0.60,   # speed drop 60â€“80 %
     "Critical": 0.80,   # near-zero speed + volume collapse
 }
 
@@ -847,14 +848,14 @@ CALIBRATION_FACTORS_PATH: str = "calibration_factors.json"
 # When True, all write-side audit logs (predictions, alerts, incidents,
 # usage, IDS, scenarios) redirect to *_training.csv sibling files instead
 # of production logs. Mutated at runtime via src.training.set_training_mode()
-# — never import this name directly (`from src.config import TRAINING_MODE`)
+# â€” never import this name directly (`from src.config import TRAINING_MODE`)
 # or you'll freeze a stale copy; always go through src.training.
 TRAINING_MODE: bool = False
 
 
 
 
-# ── Adaptive Signal Control ──────────────
+# â”€â”€ Adaptive Signal Control â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 ADAPTIVE_QUEUE_THRESHOLD: float = 0.60
 ADAPTIVE_MAX_GREEN_EXTENSION_S: int = 15
 ADAPTIVE_SPILLBACK_REDUCTION_FACTOR: float = 0.20
@@ -868,7 +869,7 @@ FEDERATED_DP_ENABLED: bool = False
 import os
 
 
-# ── Real Sensor Adapter ──────────────
+# â”€â”€ Real Sensor Adapter â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 REAL_SENSOR_ENDPOINTS: Dict[str, str] = {
     "Riyadh": os.getenv("RIYADH_SENSOR_ENDPOINT", ""),
     "NEOM":   os.getenv("NEOM_SENSOR_ENDPOINT", ""),
@@ -886,7 +887,7 @@ MAX_DATA_AGE_SECONDS: Dict[str, Optional[float]] = {
 
 MAX_DATA_AGE_SECONDS: Dict[str, Optional[float]] = {
     'weather'         : 1800,
-    'weather_nowcast' : 900,   # 15 min — forecasts are time-sensitive
+    'weather_nowcast' : 900,   # 15 min â€” forecasts are time-sensitive
     'osm'             : 3600,
     'mock'            : None,
     'real'            : 60,
@@ -895,7 +896,7 @@ MAX_DATA_AGE_SECONDS: Dict[str, Optional[float]] = {
 
 
 
-# ── Maintenance Scheduler  ──────────────
+# â”€â”€ Maintenance Scheduler  â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 MAINTENANCE_DEFAULT_HORIZON_DAYS = 7
 MAINTENANCE_LOW_DEMAND_THRESHOLD = 0.3
 MAINTENANCE_WINDOW_HOURS = 4
@@ -904,7 +905,7 @@ MAINTENANCE_WINDOW_HOURS = 4
 
 
 
-# ==== — Signal Controller Interface (NTCIP Stub) ====
+# ==== â€” Signal Controller Interface (NTCIP Stub) ====
 SIGNAL_CONTROLLER_ENDPOINTS: Dict[str, str] = {
     "Zone_1": "tcp://127.0.0.1:8881",
     "Zone_2": "tcp://127.0.0.1:8882",
@@ -917,7 +918,7 @@ NTCIP_RETRY_ATTEMPTS: int = 3
 ACTUATION_ENABLED: bool = False  # SAFETY: must be explicitly True in production config
 
 # Zones locked from actuation during Hajj (pilgrimage route protection).
-# Reuses HAJJ_ROUTE_ZONES as the base set — kept as a separate name per
+# Reuses HAJJ_ROUTE_ZONES as the base set â€” kept as a separate name per
 # spec so lockdown policy can diverge from routing definitions later.
 HAJJ_LOCKDOWN_ZONES: List[str] = list(HAJJ_ROUTE_ZONES)
 
@@ -926,7 +927,7 @@ ACTUATION_COOLDOWN_SECONDS: int = 60  # min interval between actuations per zone
 
 
 
-# ── SUMO Simulation  ──────────────────────────
+# â”€â”€ SUMO Simulation  â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 SUMO_BINARY_PATH: str = os.getenv("SUMO_BINARY_PATH", "sumo")
 SIMULATION_ENGINE: str = os.getenv("SIMULATION_ENGINE", "auto")  # "sumo" | "static" | "auto"
 SUMO_NETWORK_FILE: str = "riyadh_5zones.net.xml"
@@ -937,7 +938,7 @@ SUMO_CONFIG_FILE: str = "riyadh_5zones.sumocfg"
 
 
 
-# ── RL Environment for signal control ─────────────────
+# â”€â”€ RL Environment for signal control â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 RL_NUM_ZONES: int = 5
 RL_EPISODE_LENGTH_STEPS: int = 200
@@ -955,7 +956,7 @@ RL_PEAK_HOURS: List[int] = [7, 8, 17, 18]
 
 
 
-# ── PPO signal control agent ──────────────────────────
+# â”€â”€ PPO signal control agent â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 RL_PPO_DEFAULT_TIMESTEPS: int = 100_000
 RL_PPO_CHECKPOINT_FREQ: int = 10_000
@@ -968,14 +969,14 @@ RL_PPO_MODEL_DIR: str = "models/ppo_signal_agent"
 RL_EVAL_EPISODES: int = 10
 
 
-# ── Construction Zone Data Model───────────
+# â”€â”€ Construction Zone Data Modelâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 CONSTRUCTION_ZONES_FILE: str = "construction_zones.json"
 CONSTRUCTION_MIN_CAPACITY_FRACTION: float = 0.10  # never drop below 10% of base capacity
 
 
 
 
-# ── Caching Configuration ────────────────
+# â”€â”€ Caching Configuration â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 CACHE_TTL_SECONDS: int = 60
 REDIS_URL: str = os.getenv("REDIS_URL", "redis://localhost:6379/0")
 CACHE_ENABLED: bool = os.getenv("CACHE_ENABLED", "True").lower() == "true"
@@ -987,7 +988,7 @@ CACHE_TTL_WEATHER_NOWCAST: int = 600
 
 
 
-# ── RWIS Sensor Integration  ──────────────────────────
+# â”€â”€ RWIS Sensor Integration  â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 RWIS_ENDPOINT: str = ""  # empty = use mock data
 RWIS_MOISTURE_RESCHEDULE_THRESHOLD: float = 0.3
 
@@ -1000,17 +1001,17 @@ RWIS_MOCK_DATA: Dict[str, dict] = {
 }
 
 
-# ── Emergency Vehicle Preemption  ──────────────────────
+# â”€â”€ Emergency Vehicle Preemption  â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 EMERGENCY_PREEMPTION_CORRIDOR_LENGTH: int = 3
 EMERGENCY_VEHICLE_TYPES: List[str] = ["ambulance", "fire", "police"]
 EMERGENCY_FEED_ENDPOINT: str = ""  # empty = use stub (returns empty list)
 
 
-# ── Agency Data Sharing Gateway ──────────────────────
+# â”€â”€ Agency Data Sharing Gateway â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 AGENCY_ACCESS_LOG: str = "agency_access_log.csv"
 AGENCY_TOKENS: Dict[str, dict] = {
     # Format: "token_prefix_8chars": {agency_id, agency_name, allowed_cities, allowed_endpoints}
-    # Populated at runtime via create_key(role="AGENCY"). Empty by default — no hardcoded secrets.
+    # Populated at runtime via create_key(role="AGENCY"). Empty by default â€” no hardcoded secrets.
 }
 
 
@@ -1019,7 +1020,7 @@ MARKETPLACE_MIN_AGGREGATION_MINUTES = 15
 
 
 
-# ── Muroor Integration ───────────────────────────────
+# â”€â”€ Muroor Integration â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 MUROOR_API_ENDPOINT: str = ""  # empty = use mock
 MUROOR_OUTBOUND_LOG: str = "muroor_outbound_log.csv"
 MUROOR_MOCK_INCIDENTS: List[dict] = [
@@ -1048,17 +1049,17 @@ MUROOR_MOCK_INCIDENTS: List[dict] = [
 
 
 
-# ── Citizen Portal ───────────────────────────────────
+# â”€â”€ Citizen Portal â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 STATUS_LABELS_AR: Dict[str, str] = {
-    "Normal"   : "طبيعي",
-    "Slow"     : "بطيء",
-    "Congested": "مزدحم",
-    "Incident" : "حادث",
+    "Normal"   : "Ø·Ø¨ÙŠØ¹ÙŠ",
+    "Slow"     : "Ø¨Ø·ÙŠØ¡",
+    "Congested": "Ù…Ø²Ø¯Ø­Ù…",
+    "Incident" : "Ø­Ø§Ø¯Ø«",
 }
 
 
 
-# ── — Probabilistic forecasting ────────────────────────────────
+# â”€â”€ â€” Probabilistic forecasting â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 from typing import List, Dict   # add to existing imports if not present
 
 FORECAST_QUANTILES: List[float] = [0.10, 0.50, 0.90]
@@ -1066,9 +1067,9 @@ FORECAST_QUANTILES: List[float] = [0.10, 0.50, 0.90]
 PROBABILISTIC_MODE: bool = False  # False = backward-compatible point prediction default
 
 UNCERTAINTY_LEVEL_THRESHOLDS: Dict[str, float] = {
-    "Low":    0.10,   # P90 - P10 < 0.10 → Low uncertainty
-    "Medium": 0.25,   # P90 - P10 < 0.25 → Medium uncertainty
-                      # else              → High uncertainty
+    "Low":    0.10,   # P90 - P10 < 0.10 â†’ Low uncertainty
+    "Medium": 0.25,   # P90 - P10 < 0.25 â†’ Medium uncertainty
+                      # else              â†’ High uncertainty
 }
 
 
@@ -1086,7 +1087,7 @@ PARKING_CAPACITY_ZONES: Dict[str, int] = {
 
 
 
-# ── Fleet Telematics ──────────────────────────────
+# â”€â”€ Fleet Telematics â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 FLEET_TELEMATICS_ENDPOINT: str = ""  # if empty, use mock
 MOCK_FLEET_POSITIONS: List[Dict] = [
     {
@@ -1138,13 +1139,13 @@ FLEET_REFRESH_INTERVAL_SECONDS: int = 60
 
 
 
-# ── RWIS thresholds for maintenance rescheduling ──
+# â”€â”€ RWIS thresholds for maintenance rescheduling â”€â”€
 RWIS_MOISTURE_RESCHEDULE_THRESHOLD: float = 0.3      # fraction (0-1)
 RWIS_VISIBILITY_RESCHEDULE_THRESHOLD_M: int = 500    # metres
 
 
 
-# ── Fleet Composition & Emission Factors ──────────────────────────
+# â”€â”€ Fleet Composition & Emission Factors â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 FLEET_COMPOSITION_RIYADH: Dict[str, float] = {
     "passenger_car_petrol": 0.65,
     "passenger_car_hybrid": 0.05,
@@ -1163,7 +1164,7 @@ EMISSION_FACTORS_CO2_G_PER_KM: Dict[str, float] = {
 
 
 
-# ── Vision 2030 KPI Targets  ─────────────────────────
+# â”€â”€ Vision 2030 KPI Targets  â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 VISION_2030_KPIS: Dict[str, float] = {
     "road_fatality_reduction_target_pct": 50.0,
     "emissions_reduction_target_pct": 30.0,
@@ -1180,44 +1181,44 @@ SMART_CITY_INDEX_WEIGHTS: Dict[str, float] = {
 
 
 
-# ── Operator Briefing (NLG) ─────────────────────────────
+# â”€â”€ Operator Briefing (NLG) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 SHAP_FEATURE_NAMES_AR: Dict[str, str] = {
-    "average speed": "متوسط السرعة",
-    "vehicle count": "عدد المركبات",
-    "time of day": "وقت اليوم",
-    "hourly traffic weight": "وزن الساعة المرورية",
-    "rush hour period": "فترة الذروة",
-    "late night activity": "النشاط الليلي المتأخر",
-    "weekend pattern": "نمط نهاية الأسبوع",
-    "weather condition": "حالة الطقس",
-    "road type": "نوع الطريق",
-    "zone location": "موقع المنطقة",
-    "special event": "حدث خاص",
-    "day of week": "يوم الأسبوع",
-    "traffic 1 hour ago": "حركة المرور قبل ساعة",
-    "traffic 2 hours ago": "حركة المرور قبل ساعتين",
-    "congestion 1 hour ago": "الازدحام قبل ساعة",
-    "3-hour traffic average": "متوسط حركة المرور لثلاث ساعات",
-    "traffic volatility": "تقلب حركة المرور",
-    "adjacent zone congestion 1 hour ago": "الازدحام في المنطقة المجاورة قبل ساعة",
-    "adjacent zone traffic 1 hour ago": "المركبات في المنطقة المجاورة قبل ساعة",
-    "adjacent zone congestion 2 hours ago": "الازدحام في المنطقة المجاورة قبل ساعتين",
-    "adjacent zone traffic 2 hours ago": "المركبات في المنطقة المجاورة قبل ساعتين",
+    "average speed": "Ù…ØªÙˆØ³Ø· Ø§Ù„Ø³Ø±Ø¹Ø©",
+    "vehicle count": "Ø¹Ø¯Ø¯ Ø§Ù„Ù…Ø±ÙƒØ¨Ø§Øª",
+    "time of day": "ÙˆÙ‚Øª Ø§Ù„ÙŠÙˆÙ…",
+    "hourly traffic weight": "ÙˆØ²Ù† Ø§Ù„Ø³Ø§Ø¹Ø© Ø§Ù„Ù…Ø±ÙˆØ±ÙŠØ©",
+    "rush hour period": "ÙØªØ±Ø© Ø§Ù„Ø°Ø±ÙˆØ©",
+    "late night activity": "Ø§Ù„Ù†Ø´Ø§Ø· Ø§Ù„Ù„ÙŠÙ„ÙŠ Ø§Ù„Ù…ØªØ£Ø®Ø±",
+    "weekend pattern": "Ù†Ù…Ø· Ù†Ù‡Ø§ÙŠØ© Ø§Ù„Ø£Ø³Ø¨ÙˆØ¹",
+    "weather condition": "Ø­Ø§Ù„Ø© Ø§Ù„Ø·Ù‚Ø³",
+    "road type": "Ù†ÙˆØ¹ Ø§Ù„Ø·Ø±ÙŠÙ‚",
+    "zone location": "Ù…ÙˆÙ‚Ø¹ Ø§Ù„Ù…Ù†Ø·Ù‚Ø©",
+    "special event": "Ø­Ø¯Ø« Ø®Ø§Øµ",
+    "day of week": "ÙŠÙˆÙ… Ø§Ù„Ø£Ø³Ø¨ÙˆØ¹",
+    "traffic 1 hour ago": "Ø­Ø±ÙƒØ© Ø§Ù„Ù…Ø±ÙˆØ± Ù‚Ø¨Ù„ Ø³Ø§Ø¹Ø©",
+    "traffic 2 hours ago": "Ø­Ø±ÙƒØ© Ø§Ù„Ù…Ø±ÙˆØ± Ù‚Ø¨Ù„ Ø³Ø§Ø¹ØªÙŠÙ†",
+    "congestion 1 hour ago": "Ø§Ù„Ø§Ø²Ø¯Ø­Ø§Ù… Ù‚Ø¨Ù„ Ø³Ø§Ø¹Ø©",
+    "3-hour traffic average": "Ù…ØªÙˆØ³Ø· Ø­Ø±ÙƒØ© Ø§Ù„Ù…Ø±ÙˆØ± Ù„Ø«Ù„Ø§Ø« Ø³Ø§Ø¹Ø§Øª",
+    "traffic volatility": "ØªÙ‚Ù„Ø¨ Ø­Ø±ÙƒØ© Ø§Ù„Ù…Ø±ÙˆØ±",
+    "adjacent zone congestion 1 hour ago": "Ø§Ù„Ø§Ø²Ø¯Ø­Ø§Ù… ÙÙŠ Ø§Ù„Ù…Ù†Ø·Ù‚Ø© Ø§Ù„Ù…Ø¬Ø§ÙˆØ±Ø© Ù‚Ø¨Ù„ Ø³Ø§Ø¹Ø©",
+    "adjacent zone traffic 1 hour ago": "Ø§Ù„Ù…Ø±ÙƒØ¨Ø§Øª ÙÙŠ Ø§Ù„Ù…Ù†Ø·Ù‚Ø© Ø§Ù„Ù…Ø¬Ø§ÙˆØ±Ø© Ù‚Ø¨Ù„ Ø³Ø§Ø¹Ø©",
+    "adjacent zone congestion 2 hours ago": "Ø§Ù„Ø§Ø²Ø¯Ø­Ø§Ù… ÙÙŠ Ø§Ù„Ù…Ù†Ø·Ù‚Ø© Ø§Ù„Ù…Ø¬Ø§ÙˆØ±Ø© Ù‚Ø¨Ù„ Ø³Ø§Ø¹ØªÙŠÙ†",
+    "adjacent zone traffic 2 hours ago": "Ø§Ù„Ù…Ø±ÙƒØ¨Ø§Øª ÙÙŠ Ø§Ù„Ù…Ù†Ø·Ù‚Ø© Ø§Ù„Ù…Ø¬Ø§ÙˆØ±Ø© Ù‚Ø¨Ù„ Ø³Ø§Ø¹ØªÙŠÙ†",
 }
 
 CONGESTION_LEVELS_AR: Dict[str, str] = {
-    "Low": "منخفض",
-    "Moderate": "متوسط",
-    "High": "مرتفع",
-    "Critical": "حرج",
+    "Low": "Ù…Ù†Ø®ÙØ¶",
+    "Moderate": "Ù…ØªÙˆØ³Ø·",
+    "High": "Ù…Ø±ØªÙØ¹",
+    "Critical": "Ø­Ø±Ø¬",
 }
 
 ACTION_LABELS_AR: Dict[str, str] = {
-    "Low": "لا إجراء مطلوب. الحركة طبيعية.",
-    "Moderate": "راقب المنطقة. قد تحتاج إلى تعديل توقيت الإشارة.",
-    "High": "انشر ضباط المرور. فعل الطرق البديلة.",
-    "Critical": "حالة طوارئ: ازدحام شديد. فعل إدارة المرور الطارئة.",
+    "Low": "Ù„Ø§ Ø¥Ø¬Ø±Ø§Ø¡ Ù…Ø·Ù„ÙˆØ¨. Ø§Ù„Ø­Ø±ÙƒØ© Ø·Ø¨ÙŠØ¹ÙŠØ©.",
+    "Moderate": "Ø±Ø§Ù‚Ø¨ Ø§Ù„Ù…Ù†Ø·Ù‚Ø©. Ù‚Ø¯ ØªØ­ØªØ§Ø¬ Ø¥Ù„Ù‰ ØªØ¹Ø¯ÙŠÙ„ ØªÙˆÙ‚ÙŠØª Ø§Ù„Ø¥Ø´Ø§Ø±Ø©.",
+    "High": "Ø§Ù†Ø´Ø± Ø¶Ø¨Ø§Ø· Ø§Ù„Ù…Ø±ÙˆØ±. ÙØ¹Ù„ Ø§Ù„Ø·Ø±Ù‚ Ø§Ù„Ø¨Ø¯ÙŠÙ„Ø©.",
+    "Critical": "Ø­Ø§Ù„Ø© Ø·ÙˆØ§Ø±Ø¦: Ø§Ø²Ø¯Ø­Ø§Ù… Ø´Ø¯ÙŠØ¯. ÙØ¹Ù„ Ø¥Ø¯Ø§Ø±Ø© Ø§Ù„Ù…Ø±ÙˆØ± Ø§Ù„Ø·Ø§Ø±Ø¦Ø©.",
 }
 
 ACTION_LABELS_EN: Dict[str, str] = {
@@ -1233,26 +1234,26 @@ BRIEFING_TEMPLATES: Dict[str, str] = {
         "Primary factors: {factors}. Recommended action: {action}."
     ),
     "ar": (
-        "من المتوقع أن يكون الازدحام في {zone} {level} خلال {horizon}. "
-        "العوامل الرئيسية: {factors}. الإجراء الموصى به: {action}."
+        "Ù…Ù† Ø§Ù„Ù…ØªÙˆÙ‚Ø¹ Ø£Ù† ÙŠÙƒÙˆÙ† Ø§Ù„Ø§Ø²Ø¯Ø­Ø§Ù… ÙÙŠ {zone} {level} Ø®Ù„Ø§Ù„ {horizon}. "
+        "Ø§Ù„Ø¹ÙˆØ§Ù…Ù„ Ø§Ù„Ø±Ø¦ÙŠØ³ÙŠØ©: {factors}. Ø§Ù„Ø¥Ø¬Ø±Ø§Ø¡ Ø§Ù„Ù…ÙˆØµÙ‰ Ø¨Ù‡: {action}."
     ),
 }
 
 HAJJ_PREFIX: Dict[str, str] = {
     "en": "Hajj season active. ",
-    "ar": "موسم الحج نشط. ",
+    "ar": "Ù…ÙˆØ³Ù… Ø§Ù„Ø­Ø¬ Ù†Ø´Ø·. ",
 }
 
 RAMADAN_PREFIX: Dict[str, str] = {
     "en": "Ramadan schedule active. ",
-    "ar": "جدول رمضان نشط. ",
+    "ar": "Ø¬Ø¯ÙˆÙ„ Ø±Ù…Ø¶Ø§Ù† Ù†Ø´Ø·. ",
 }
 
 
 
 
 
-# ── PROMPT 152: Pedestrian crossing demand ──────────────────────────
+# â”€â”€ PROMPT 152: Pedestrian crossing demand â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 PEDESTRIAN_POST_PRAYER_SURGE_MINUTES: int = 15
 PEDESTRIAN_DEMAND_THRESHOLDS: Dict[str, int] = {
@@ -1269,7 +1270,7 @@ PEDESTRIAN_HIGH_FOOTFALL_ZONES: List[str] = ["Zone_1", "Zone_3", "Zone_5"]
 
 
 
-# ── PROMPT 153: School Zone Safety Scheduler ──────────────────────
+# â”€â”€ PROMPT 153: School Zone Safety Scheduler â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 SCHOOL_ZONES: List[Dict] = [
     {
@@ -1299,7 +1300,7 @@ SCHOOL_ZONE_HEAVY_VEHICLE_WEIGHT_LIMIT_TONNES: float = 3.5
 
 
 
-# ── PROMPT 155: Drone traffic monitoring ───────────────────────────
+# â”€â”€ PROMPT 155: Drone traffic monitoring â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 DRONE_API_ENDPOINT: str = ""
 DRONE_DEFAULT_ALTITUDE_M: int = 120
