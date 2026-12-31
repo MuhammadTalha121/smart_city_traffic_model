@@ -1,12 +1,13 @@
+﻿from __future__ import annotations
 """
 MQTT adapter for the telemetry queue (PROMPT 082).
 
 Wraps the in-process threading.Queue so it can optionally dual-publish
 to an MQTT broker. Consumers (worker threads) always read from the
-same queue — no consumer changes required.
+same queue â€” no consumer changes required.
 
 When MQTT_ENABLED is False (default, no broker configured), behaviour is
-identical to the current queue_worker.py — the adapter is a transparent
+identical to the current queue_worker.py â€” the adapter is a transparent
 passthrough.
 """
 
@@ -33,7 +34,7 @@ class MQTTPublisher:
     Design: publish() always enqueues locally first, then fires to MQTT.
     Workers continue reading from the same queue regardless of MQTT state.
     If the MQTT broker is unreachable at startup, falls back to queue-only
-    with a logged warning — no exception is raised to the caller.
+    with a logged warning â€” no exception is raised to the caller.
 
     Known limitation: if MQTT is the primary transport and the broker
     goes down mid-session, messages still land in the local queue so
@@ -127,7 +128,7 @@ class MQTTPublisher:
         """
         Subscribe to an MQTT topic.
 
-        When MQTT is disabled, this is a no-op — consumers should read from
+        When MQTT is disabled, this is a no-op â€” consumers should read from
         get_queue() directly instead.
 
         Args:
