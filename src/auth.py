@@ -1,3 +1,4 @@
+﻿from __future__ import annotations
 # src/auth.py
 import hashlib
 import secrets
