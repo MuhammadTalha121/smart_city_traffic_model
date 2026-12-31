@@ -1,8 +1,9 @@
+﻿from __future__ import annotations
 """
 Deep RL signal control agent .
 
 Trains a PPO agent on the RiyadhTrafficEnv  and evaluates
-it against a heuristic baseline. This is an EXPERIMENTAL model — the
+it against a heuristic baseline. This is an EXPERIMENTAL model â€” the
 RL recommendation is never actuated unless ACTUATION_ENABLED is True.
 
 Dependencies:
@@ -245,7 +246,7 @@ def rl_recommend_timing(zone: str, city: str = "Riyadh") -> Dict:
     """
     Use the trained PPO agent to recommend a signal timing action for a zone.
 
-    This is a recommendation only — the returned dict includes an
+    This is a recommendation only â€” the returned dict includes an
     'experimental' flag, and actuation requires ACTUATION_ENABLED=True
     through the PROMPT 121 interface.
 
