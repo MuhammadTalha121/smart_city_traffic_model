@@ -1,3 +1,4 @@
+﻿from __future__ import annotations
 """SUMO microsimulation adapter for dynamic traffic modelling."""
 
 import os
