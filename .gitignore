@@ -127,3 +127,8 @@ pytest_*.log
 # Runtime artifacts (added in a second pass)
 incidents_log.csv
 backups/
+
+# Runtime artifacts — second pass
+optuna_studies.db
+real_counts.csv
+violation_ledger.csv
