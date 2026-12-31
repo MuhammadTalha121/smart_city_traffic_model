@@ -111,3 +111,19 @@ spat_broadcast_log.csv
 marketplace_exports/
 marketplace_exports_log.csv
 edge_bundle.joblib
+
+# Runtime artifacts — should not be tracked in git
+auth.db
+incidents_log.csv
+pytest_*.log
+*.log
+
+# Runtime artifacts — should not be tracked in git
+auth.db
+incidents_log.csv
+pytest_*.log
+*.log
+
+# Runtime artifacts (added in a second pass)
+incidents_log.csv
+backups/
