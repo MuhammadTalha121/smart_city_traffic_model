@@ -1,3 +1,4 @@
+﻿from __future__ import annotations
 """
 Reinforcement Learning environment wrapper.
 
@@ -325,7 +326,7 @@ class RiyadhTrafficEnv(_BaseEnv):
         return _step_result(obs, float(reward), terminated, truncated, info)
 
     def render(self, mode: str = "human"):
-        """Rendering is not implemented — the environment is headless."""
+        """Rendering is not implemented â€” the environment is headless."""
         return None
 
     def close(self):
