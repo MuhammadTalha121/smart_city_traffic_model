@@ -132,3 +132,9 @@ backups/
 optuna_studies.db
 real_counts.csv
 violation_ledger.csv
+
+# Runtime artifacts — third pass
+optuna_studies.db
+real_counts.csv
+signal_commands_log.csv
+violation_ledger.csv
