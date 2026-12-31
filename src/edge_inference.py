@@ -1,3 +1,4 @@
+﻿from __future__ import annotations
 """
 Edge Inference Module.
 
@@ -41,7 +42,7 @@ import pandas as pd
 
 class EdgePredictor:
     """
-    Standalone prediction loader. Does not import src.model or src.data —
+    Standalone prediction loader. Does not import src.model or src.data â€”
     the bundle carries everything needed for inference.
     """
 
@@ -58,7 +59,7 @@ class EdgePredictor:
             self.encodings = bundle.get("encodings", {})
             self.metadata = bundle.get("metadata", {})
         else:
-            # Very old bundle — raw model only
+            # Very old bundle â€” raw model only
             self.model = bundle
             self.feature_cols = []
             self.encodings = {}
@@ -66,7 +67,7 @@ class EdgePredictor:
 
         if not self.feature_cols:
             raise ValueError(
-                "Edge bundle is missing 'feature_cols' — cannot predict. "
+                "Edge bundle is missing 'feature_cols' â€” cannot predict. "
                 "Re-export using export_for_edge()."
             )
 
@@ -88,7 +89,7 @@ class EdgePredictor:
         """
         Single local prediction. Returns congestion_score in [0, 1].
 
-        day_of_week : optional int 0–6. If None, falls back to today's
+        day_of_week : optional int 0â€“6. If None, falls back to today's
         weekday from datetime.now(). Providing this explicitly makes
         the prediction deterministic and suitable for historical replay.
 
@@ -193,7 +194,7 @@ def run_benchmark(bundle_path: str, n_predictions: int = 1000) -> dict:
     Measure inference latency for a loaded bundle.
 
     Returns {n_predictions, p50_ms, p95_ms, p99_ms, min_ms, max_ms, mean_ms}.
-    No warm-up is discarded — the first call includes lazy imports in the
+    No warm-up is discarded â€” the first call includes lazy imports in the
     measurement, which is the honest cold-start number.
     """
     predictor = EdgePredictor(bundle_path)
@@ -229,7 +230,7 @@ def _export_from_running_app(output_path: str) -> str:
 
     DEV-TIME ONLY. This function requires fastapi and httpx, which are
     not part of the edge runtime dependency set. If you are on an edge
-    device, do not call this — export on a development machine and
+    device, do not call this â€” export on a development machine and
     copy the resulting .joblib. The --export CLI mode will raise a
     clear ImportError if these are missing.
     """
@@ -285,7 +286,7 @@ if __name__ == "__main__":
                         help="Export bundle from running app")
     parser.add_argument("--export-from-model", action="store_true",
                         help="Export from a model path without starting the app "
-                             "(not yet implemented — use --export for now)")
+                             "(not yet implemented â€” use --export for now)")
     parser.add_argument("--model-path", type=str, default="model.joblib",
                         help="Model path for --export-from-model")
     parser.add_argument("--benchmark", action="store_true",
