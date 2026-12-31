@@ -1,3 +1,4 @@
+﻿from __future__ import annotations
 from datetime import datetime
 from typing import Dict, List, Any, Optional
 import pandas as pd
@@ -11,7 +12,7 @@ def to_datex_measurement(
     timestamp: str
 ) -> Dict[str, Any]:
     """
-    Convert a single prediction dict to a DATEX II‑shaped measurement entry.
+    Convert a single prediction dict to a DATEX IIâ€‘shaped measurement entry.
 
     Maps congestion_score, congestion_level, vehicle_count, avg_speed,
     and emissions to the closest fields in the MeasuredDataPublication pattern.
@@ -96,7 +97,7 @@ def to_datex_situation(anomaly_record: Dict[str, Any]) -> Dict[str, Any]:
 
 def generate_datex_payload(city: str) -> Dict[str, Any]:
     """
-    Generate a full DATEX II‑shaped payload for a given city.
+    Generate a full DATEX IIâ€‘shaped payload for a given city.
 
     Combines:
       - MeasuredDataPublication: one entry per zone with latest congestion,
@@ -164,7 +165,7 @@ def generate_datex_payload(city: str) -> Dict[str, Any]:
             "congestionLevel (congestion_level)",
             "anomaly situation (from detect_anomalies)"
         ],
-        "gapNote": "This is a DATEX II‑shaped export, not a full implementation. Many DATEX II fields (e.g., vehicleType, measurementSiteType, detailed geo-coordinates) are not mapped due to data limitations."
+        "gapNote": "This is a DATEX IIâ€‘shaped export, not a full implementation. Many DATEX II fields (e.g., vehicleType, measurementSiteType, detailed geo-coordinates) are not mapped due to data limitations."
     }
 
 
